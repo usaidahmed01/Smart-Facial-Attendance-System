@@ -1,14 +1,42 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
 const navigation = [
-  "Overview",
-  "Students",
-  "Course Catalog",
-  "Attendance Sessions",
-  "Reports",
+  {
+    label: "Overview",
+    href: "/",
+    available: true,
+    active: true,
+  },
+  {
+    label: "Students",
+    href: "/students",
+    available: true,
+    active: false,
+  },
+  {
+    label: "Course Catalog",
+    href: "/academic",
+    available: true,
+    active: false,
+  },
+  {
+    label: "Attendance Sessions",
+    href: "/attendance-sessions",
+    available: false,
+    active: false,
+  },
+  {
+    label: "Reports",
+    href: "/reports",
+    available: false,
+    active: false,
+  },
 ];
 
 const buildSteps = [
@@ -16,47 +44,88 @@ const buildSteps = [
     number: "01",
     title: "Academic Setup",
     description: "Programs, semesters, sections and official courses.",
+    status: "complete",
+    href: "/academic",
   },
   {
     number: "02",
     title: "Student Registration",
     description: "Student profiles, seat numbers and course assignments.",
+    status: "active",
+    href: "/students",
   },
   {
     number: "03",
     title: "Face Enrollment",
     description: "One-time multi-sample facial registration.",
+    status: "pending",
+    href: null,
   },
   {
     number: "04",
     title: "Live Attendance",
     description: "Recognition, liveness and attendance marking.",
+    status: "pending",
+    href: null,
   },
 ];
 
 export default function Home() {
   const [apiStatus, setApiStatus] = useState("checking");
 
+  const [dashboardStats, setDashboardStats] = useState({
+    registeredStudents: 0,
+    pendingFaces: 0,
+  });
+
   useEffect(() => {
     let isMounted = true;
 
-    async function checkApi() {
+    async function loadDashboard() {
       try {
-        const response = await fetch(
-          "http://127.0.0.1:8000/api/health",
-          {
-            cache: "no-store",
-          },
-        );
+        const healthResponse = await fetch(`${API_URL}/api/health`, {
+          cache: "no-store",
+        });
 
-        if (!response.ok) {
-          throw new Error("API request failed");
+        if (!healthResponse.ok) {
+          throw new Error("API health request failed");
         }
 
-        const data = await response.json();
+        const healthData = await healthResponse.json();
 
         if (isMounted) {
-          setApiStatus(data.status === "online" ? "online" : "offline");
+          setApiStatus(
+            healthData.status === "online" ? "online" : "offline",
+          );
+        }
+
+        try {
+          const studentsResponse = await fetch(
+            `${API_URL}/api/students`,
+            {
+              cache: "no-store",
+            },
+          );
+
+          if (!studentsResponse.ok) {
+            throw new Error("Student summary request failed");
+          }
+
+          const studentsData = await studentsResponse.json();
+
+          if (isMounted) {
+            setDashboardStats({
+              registeredStudents: studentsData.total || 0,
+              pendingFaces: studentsData.pending_faces || 0,
+            });
+          }
+        } catch {
+          if (isMounted) {
+            setDashboardStats({
+              registeredStudents: 0,
+              pendingFaces: 0,
+            });
+          }
         }
       } catch {
         if (isMounted) {
@@ -65,7 +134,7 @@ export default function Home() {
       }
     }
 
-    checkApi();
+    loadDashboard();
 
     return () => {
       isMounted = false;
@@ -85,7 +154,7 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen bg-[#f4f7fb]">
       <div className="mx-auto flex min-h-screen max-w-[1600px]">
         <aside className="hidden w-72 shrink-0 flex-col border-r border-slate-200 bg-white px-5 py-6 lg:flex">
           <div className="flex items-center gap-3 px-3">
@@ -97,6 +166,7 @@ export default function Home() {
               <p className="text-lg font-bold tracking-tight text-slate-900">
                 SmartFace
               </p>
+
               <p className="text-xs font-medium text-slate-500">
                 AI Attendance System
               </p>
@@ -104,32 +174,41 @@ export default function Home() {
           </div>
 
           <nav className="mt-10 space-y-2">
-            {navigation.map((item, index) => (
-              <button
-                key={item}
-                type="button"
-                className={`w-full rounded-xl px-4 py-3 text-left text-sm font-medium transition ${
-                  index === 0
-                    ? "bg-[#173f5f] text-white shadow-md shadow-slate-200"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                }`}
-              >
-                {item}
-              </button>
-            ))}
+            {navigation.map((item) => {
+              if (!item.available) {
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    disabled
+                    title="This module will be added in a later step."
+                    className="flex w-full cursor-not-allowed items-center justify-between rounded-xl px-4 py-3 text-left text-sm font-medium text-slate-400"
+                  >
+                    <span>{item.label}</span>
+
+                    <span className="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                      Soon
+                    </span>
+                  </button>
+                );
+              }
+
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className={`block w-full rounded-xl px-4 py-3 text-left text-sm font-medium transition ${
+                    item.active
+                      ? "bg-[#173f5f] text-white shadow-md shadow-slate-200"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
-          <div className="mt-auto rounded-2xl border border-slate-200 bg-slate-50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-slate-400">
-              Project Mode
-            </p>
-            <p className="mt-2 text-sm font-semibold text-slate-800">
-              CPU-first local system
-            </p>
-            <p className="mt-1 text-xs leading-5 text-slate-500">
-              No paid API and no mandatory GPU.
-            </p>
-          </div>
         </aside>
 
         <section className="min-w-0 flex-1">
@@ -138,6 +217,7 @@ export default function Home() {
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
                 SmartFace Administration
               </p>
+
               <h1 className="mt-1 text-xl font-bold text-slate-900">
                 Project Overview
               </h1>
@@ -152,7 +232,7 @@ export default function Home() {
 
           <div className="p-5 md:p-8">
             <section className="overflow-hidden rounded-[28px] bg-[#173f5f] p-7 text-white shadow-xl shadow-slate-300/60 md:p-10">
-              <div className="max-w-3xl">
+              <div className="max-w-4xl">
                 <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cyan-200">
                   AI-Based Facial Attendance
                 </p>
@@ -163,21 +243,39 @@ export default function Home() {
                 </h2>
 
                 <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-200 md:text-base">
-                  Students will be registered once and recognized during
-                  future course sessions using a local CPU-first artificial
-                  intelligence pipeline.
+                  Students are registered once and recognized during
+                  future course sessions using a local CPU-first
+                  artificial intelligence pipeline.
                 </p>
 
                 <div className="mt-7 flex flex-wrap gap-3">
                   <span className="rounded-full bg-white/10 px-4 py-2 text-xs font-semibold ring-1 ring-white/20">
                     Live Recognition
                   </span>
+
                   <span className="rounded-full bg-white/10 px-4 py-2 text-xs font-semibold ring-1 ring-white/20">
                     Liveness Detection
                   </span>
+
                   <span className="rounded-full bg-white/10 px-4 py-2 text-xs font-semibold ring-1 ring-white/20">
                     Course-Based Attendance
                   </span>
+                </div>
+
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <Link
+                    href="/students"
+                    className="inline-flex items-center justify-center rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#173f5f] transition hover:bg-cyan-50"
+                  >
+                    Register a Student
+                  </Link>
+
+                  <Link
+                    href="/academic"
+                    className="inline-flex items-center justify-center rounded-xl bg-white/10 px-5 py-3 text-sm font-bold text-white ring-1 ring-white/20 transition hover:bg-white/15"
+                  >
+                    Academic Setup
+                  </Link>
                 </div>
               </div>
             </section>
@@ -185,26 +283,26 @@ export default function Home() {
             <section className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <StatusCard
                 label="Registered Students"
-                value="0"
-                note="Student module pending"
+                value={dashboardStats.registeredStudents}
+                note="Student profiles stored"
               />
 
               <StatusCard
-                label="Face Profiles"
-                value="0"
-                note="Enrollment module pending"
+                label="Pending Face Profiles"
+                value={dashboardStats.pendingFaces}
+                note="Waiting for facial enrollment"
               />
 
               <StatusCard
                 label="Active Session"
                 value="None"
-                note="No attendance running"
+                note="No attendance session running"
               />
 
               <StatusCard
                 label="AI Engine"
                 value="Pending"
-                note="Added in recognition phase"
+                note="Added during recognition phase"
               />
             </section>
 
@@ -213,27 +311,35 @@ export default function Home() {
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
                   Implementation Roadmap
                 </p>
+
                 <h3 className="mt-2 text-2xl font-bold text-slate-900">
                   Current project build flow
                 </h3>
+
+                <p className="mt-2 text-sm leading-6 text-slate-500">
+                  Every module is implemented and tested before moving
+                  to the next project phase.
+                </p>
               </div>
 
               <div className="mt-7 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                {buildSteps.map((step, index) => (
+                {buildSteps.map((step) => (
                   <article
                     key={step.number}
-                    className="rounded-2xl border border-slate-200 bg-slate-50 p-5"
+                    className={`rounded-2xl border p-5 ${
+                      step.status === "active"
+                        ? "border-cyan-200 bg-cyan-50/60"
+                        : step.status === "complete"
+                          ? "border-emerald-200 bg-emerald-50/50"
+                          : "border-slate-200 bg-slate-50"
+                    }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-bold text-[#168aad]">
                         {step.number}
                       </span>
 
-                      <span
-                        className={`h-2.5 w-2.5 rounded-full ${
-                          index === 0 ? "bg-emerald-500" : "bg-slate-300"
-                        }`}
-                      />
+                      <StepStatus status={step.status} />
                     </div>
 
                     <h4 className="mt-5 font-bold text-slate-900">
@@ -243,9 +349,42 @@ export default function Home() {
                     <p className="mt-2 text-sm leading-6 text-slate-500">
                       {step.description}
                     </p>
+
+                    {step.href ? (
+                      <Link
+                        href={step.href}
+                        className="mt-5 inline-flex text-sm font-bold text-[#168aad] transition hover:text-[#173f5f]"
+                      >
+                        {step.status === "complete"
+                          ? "Review module →"
+                          : "Continue module →"}
+                      </Link>
+                    ) : (
+                      <p className="mt-5 text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">
+                        Pending
+                      </p>
+                    )}
                   </article>
                 ))}
               </div>
+            </section>
+
+            <section className="mt-7 grid gap-5 lg:grid-cols-2">
+              <QuickAction
+                eyebrow="Academic Configuration"
+                title="Programs, semesters and sections"
+                description="Review the official course catalog and manage sections for each program and semester."
+                href="/academic"
+                buttonLabel="Open Academic Setup"
+              />
+
+              <QuickAction
+                eyebrow="Student Management"
+                title="Register university students"
+                description="Create student profiles, extract batch years and apply non-blocking semester guidance."
+                href="/students"
+                buttonLabel="Open Student Registration"
+              />
             </section>
           </div>
         </section>
@@ -258,8 +397,63 @@ function StatusCard({ label, value, note }) {
   return (
     <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <p className="text-sm font-medium text-slate-500">{label}</p>
-      <p className="mt-3 text-2xl font-bold text-slate-900">{value}</p>
+
+      <p className="mt-3 text-2xl font-bold text-slate-900">
+        {value}
+      </p>
+
       <p className="mt-2 text-xs text-slate-400">{note}</p>
+    </article>
+  );
+}
+
+function StepStatus({ status }) {
+  if (status === "complete") {
+    return (
+      <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
+        Complete
+      </span>
+    );
+  }
+
+  if (status === "active") {
+    return (
+      <span className="rounded-full bg-cyan-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-cyan-700">
+        Active
+      </span>
+    );
+  }
+
+  return <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />;
+}
+
+function QuickAction({
+  eyebrow,
+  title,
+  description,
+  href,
+  buttonLabel,
+}) {
+  return (
+    <article className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-7">
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+        {eyebrow}
+      </p>
+
+      <h3 className="mt-3 text-xl font-bold text-slate-900">
+        {title}
+      </h3>
+
+      <p className="mt-3 text-sm leading-6 text-slate-500">
+        {description}
+      </p>
+
+      <Link
+        href={href}
+        className="mt-6 inline-flex rounded-xl bg-[#173f5f] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#12334d]"
+      >
+        {buttonLabel}
+      </Link>
     </article>
   );
 }

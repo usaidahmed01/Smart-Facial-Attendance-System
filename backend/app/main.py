@@ -12,8 +12,11 @@ from app.models import (
     Program,
     Section,
     Semester,
+    Student,
+    StudentCourseEnrollment,
 )
-
+from app.students import router as students_router
+from app.enrollments import router as enrollments_router
 
 Base.metadata.create_all(bind=engine)
 
@@ -35,6 +38,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(students_router)
+app.include_router(enrollments_router)
 
 
 class SectionCreate(BaseModel):
