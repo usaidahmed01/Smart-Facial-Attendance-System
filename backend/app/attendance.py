@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.attendance_service import finalize_absent_records
 from app.database import get_db
 from app.face_recognition import MAX_UPLOAD_BYTES, decode_upload, recognize_image
 from app.liveness import run_active_analysis, run_passive_anti_spoofing
@@ -315,7 +316,10 @@ def attendance_summary(database: Session = Depends(get_db)):
             AttendanceSession,
             AttendanceSession.id == AttendanceRecord.session_id,
         )
-        .where(AttendanceSession.session_date == date.today())
+        .where(
+            AttendanceSession.session_date == date.today(),
+            AttendanceRecord.status == "present",
+        )
     ) or 0
 
     return {
@@ -333,7 +337,8 @@ def list_attendance_sessions(database: Session = Depends(get_db)):
             Section,
             Program,
             Semester,
-            func.count(AttendanceRecord.id),
+            func.count(AttendanceRecord.id)
+            .filter(AttendanceRecord.status == "present"),
         )
         .join(Course, Course.id == AttendanceSession.course_id)
         .join(Section, Section.id == AttendanceSession.section_id)
@@ -449,7 +454,10 @@ def get_attendance_session(
     records = database.execute(
         select(AttendanceRecord, Student)
         .join(Student, Student.id == AttendanceRecord.student_id)
-        .where(AttendanceRecord.session_id == session.id)
+        .where(
+            AttendanceRecord.session_id == session.id,
+            AttendanceRecord.status == "present",
+        )
         .order_by(AttendanceRecord.marked_at.desc())
     ).all()
 
@@ -511,6 +519,13 @@ def close_attendance_session(
         if payload.note and payload.note.strip()
         else None
     )
+
+    absent_records_created = finalize_absent_records(
+        database,
+        session,
+        finalized_at=session.ended_at,
+        commit=False,
+    )
     database.commit()
 
     with _verification_lock:
@@ -522,7 +537,10 @@ def close_attendance_session(
         for verification_id in verification_ids:
             _verifications.pop(verification_id, None)
 
-    return {"message": "Attendance session closed successfully."}
+    return {
+        "message": "Attendance session closed and absentees finalized successfully.",
+        "absent_records_created": absent_records_created,
+    }
 
 
 @router.post("/{session_id}/verification/start")

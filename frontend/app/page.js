@@ -46,7 +46,7 @@ const navigation = [
   {
     label: "Reports",
     href: "/reports",
-    available: false,
+    available: true,
     active: false,
   },
 ];
@@ -91,8 +91,15 @@ const buildSteps = [
     number: "06",
     title: "Attendance Sessions",
     description: "Course selection, verified check-in and duplicate prevention.",
-    status: "active",
+    status: "complete",
     href: "/attendance-sessions",
+  },
+  {
+    number: "07",
+    title: "Reports & Corrections",
+    description: "Automatic absentees, CSV export and audited manual corrections.",
+    status: "active",
+    href: "/reports",
   },
 ];
 
@@ -326,9 +333,16 @@ export default function Home() {
 
                   <Link
                     href="/attendance-sessions"
-                    className="inline-flex items-center justify-center rounded-xl bg-cyan-300 px-5 py-3 text-sm font-bold text-[#173f5f] transition hover:bg-cyan-200"
+                    className="inline-flex items-center justify-center rounded-xl bg-white/10 px-5 py-3 text-sm font-bold text-white ring-1 ring-white/20 transition hover:bg-white/15"
                   >
                     Start Attendance Session
+                  </Link>
+
+                  <Link
+                    href="/reports"
+                    className="inline-flex items-center justify-center rounded-xl bg-cyan-300 px-5 py-3 text-sm font-bold text-[#173f5f] transition hover:bg-cyan-200"
+                  >
+                    Open Reports
                   </Link>
                 </div>
               </div>

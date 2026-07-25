@@ -18,6 +18,7 @@ from app.models import (
     FaceSample,
     AttendanceRecord,
     AttendanceSession,
+    AttendanceCorrectionLog,
 )
 from app.students import router as students_router
 from app.enrollments import router as enrollments_router
@@ -25,6 +26,7 @@ from app.face_enrollment import router as face_enrollment_router
 from app.face_recognition import router as face_recognition_router
 from app.liveness import router as liveness_router
 from app.attendance import router as attendance_router
+from app.attendance_reports import router as attendance_reports_router
 
 
 
@@ -56,6 +58,7 @@ app.include_router(face_enrollment_router)
 app.include_router(face_recognition_router)
 app.include_router(liveness_router)
 app.include_router(attendance_router)
+app.include_router(attendance_reports_router)
 
 
 

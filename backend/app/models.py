@@ -509,3 +509,75 @@ class AttendanceRecord(Base):
         server_default=func.now(),
         nullable=False,
     )
+
+
+class AttendanceCorrectionLog(Base):
+    """Permanent audit trail for every manual attendance correction."""
+
+    __tablename__ = "attendance_correction_logs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    record_id: Mapped[int] = mapped_column(
+        ForeignKey("attendance_records.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+
+    session_id: Mapped[int] = mapped_column(
+        ForeignKey("attendance_sessions.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+
+    student_id: Mapped[int] = mapped_column(
+        ForeignKey("students.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+
+    previous_status: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+    )
+
+    new_status: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+    )
+
+    previous_method: Mapped[str | None] = mapped_column(
+        String(30),
+        nullable=True,
+    )
+
+    new_method: Mapped[str] = mapped_column(
+        String(30),
+        nullable=False,
+    )
+
+    previous_recognition_similarity: Mapped[float | None] = mapped_column(
+        Float,
+        nullable=True,
+    )
+
+    previous_passive_real_score: Mapped[float | None] = mapped_column(
+        Float,
+        nullable=True,
+    )
+
+    reason: Mapped[str] = mapped_column(
+        String(300),
+        nullable=False,
+    )
+
+    changed_by: Mapped[str] = mapped_column(
+        String(120),
+        nullable=False,
+    )
+
+    corrected_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
