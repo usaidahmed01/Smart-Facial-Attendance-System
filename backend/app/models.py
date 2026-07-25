@@ -2,7 +2,7 @@
 
 from datetime import date, datetime
 
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, UniqueConstraint, func
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, UniqueConstraint, func, Float, JSON
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -270,6 +270,241 @@ class StudentCourseEnrollment(Base):
     )
 
     created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+
+class FaceProfile(Base):
+    """One reusable facial identity profile for a student."""
+
+    __tablename__ = "face_profiles"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    student_id: Mapped[int] = mapped_column(
+        ForeignKey("students.id", ondelete="CASCADE"),
+        unique=True,
+        index=True,
+        nullable=False,
+    )
+
+    status: Mapped[str] = mapped_column(
+        String(20),
+        default="pending",
+        nullable=False,
+    )
+
+    required_samples: Mapped[int] = mapped_column(
+        Integer,
+        default=8,
+        nullable=False,
+    )
+
+    sample_count: Mapped[int] = mapped_column(
+        Integer,
+        default=0,
+        nullable=False,
+    )
+
+    centroid_embedding: Mapped[list[float] | None] = mapped_column(
+        JSON,
+        nullable=True,
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+
+class FaceSample(Base):
+    """One accepted enrollment sample and its ArcFace embedding."""
+
+    __tablename__ = "face_samples"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "profile_id",
+            "sample_number",
+            name="uq_face_profile_sample_number",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    profile_id: Mapped[int] = mapped_column(
+        ForeignKey("face_profiles.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+
+    sample_number: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+    )
+
+    image_path: Mapped[str] = mapped_column(
+        String(500),
+        nullable=False,
+    )
+
+    embedding: Mapped[list[float]] = mapped_column(
+        JSON,
+        nullable=False,
+    )
+
+    detection_score: Mapped[float] = mapped_column(
+        Float,
+        nullable=False,
+    )
+
+    blur_score: Mapped[float] = mapped_column(
+        Float,
+        nullable=False,
+    )
+
+    brightness: Mapped[float] = mapped_column(
+        Float,
+        nullable=False,
+    )
+
+    face_width: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+    )
+
+    face_height: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+
+
+class AttendanceSession(Base):
+    """One live attendance period for a course and section."""
+
+    __tablename__ = "attendance_sessions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    title: Mapped[str] = mapped_column(
+        String(150),
+        nullable=False,
+    )
+
+    course_id: Mapped[int] = mapped_column(
+        ForeignKey("courses.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+
+    section_id: Mapped[int] = mapped_column(
+        ForeignKey("sections.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+
+    session_date: Mapped[date] = mapped_column(
+        Date,
+        nullable=False,
+    )
+
+    status: Mapped[str] = mapped_column(
+        String(20),
+        default="active",
+        nullable=False,
+        index=True,
+    )
+
+    include_additional_students: Mapped[bool] = mapped_column(
+        Boolean,
+        default=True,
+        nullable=False,
+    )
+
+    started_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    ended_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+    closing_note: Mapped[str | None] = mapped_column(
+        String(300),
+        nullable=True,
+    )
+
+
+class AttendanceRecord(Base):
+    """One student's attendance result inside one session."""
+
+    __tablename__ = "attendance_records"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "session_id",
+            "student_id",
+            name="uq_attendance_session_student",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    session_id: Mapped[int] = mapped_column(
+        ForeignKey("attendance_sessions.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+
+    student_id: Mapped[int] = mapped_column(
+        ForeignKey("students.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    )
+
+    status: Mapped[str] = mapped_column(
+        String(20),
+        default="present",
+        nullable=False,
+    )
+
+    method: Mapped[str] = mapped_column(
+        String(30),
+        default="face_liveness",
+        nullable=False,
+    )
+
+    recognition_similarity: Mapped[float | None] = mapped_column(
+        Float,
+        nullable=True,
+    )
+
+    passive_real_score: Mapped[float | None] = mapped_column(
+        Float,
+        nullable=True,
+    )
+
+    marked_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),
         nullable=False,

@@ -2,3 +2,9 @@ fastapi[standard]
 sqlalchemy
 psycopg[binary]
 python-dotenv
+insightface==1.0.1
+onnxruntime
+opencv-python
+numpy
+mediapipe
+torch

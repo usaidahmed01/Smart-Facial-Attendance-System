@@ -555,11 +555,10 @@ export default function StudentsPage() {
 
             {seatPreview ? (
               <div
-                className={`md:col-span-2 xl:col-span-3 rounded-2xl border p-4 ${
-                  seatPreview.warning
+                className={`md:col-span-2 xl:col-span-3 rounded-2xl border p-4 ${seatPreview.warning
                     ? "border-amber-200 bg-amber-50"
                     : "border-cyan-200 bg-cyan-50"
-                }`}
+                  }`}
               >
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                   <p className="text-sm font-bold text-slate-900">
@@ -709,11 +708,10 @@ export default function StudentsPage() {
                     onClick={() =>
                       updateDirectory("section_id", String(section.id))
                     }
-                    className={`rounded-xl px-5 py-2.5 text-sm font-bold transition ${
-                      isActive
+                    className={`rounded-xl px-5 py-2.5 text-sm font-bold transition ${isActive
                         ? "bg-[#173f5f] text-white shadow-md shadow-slate-200"
                         : "border border-slate-200 bg-slate-50 text-slate-600 hover:border-cyan-200 hover:text-[#168aad]"
-                    }`}
+                      }`}
                   >
                     Section {section.name}
                   </button>
@@ -827,22 +825,35 @@ export default function StudentsPage() {
                       </td>
                       <td className="px-6 py-4">
                         <span
-                          className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${
-                            student.face_status === "registered"
+                          className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${student.face_status === "registered"
                               ? "bg-emerald-50 text-emerald-700"
                               : "bg-amber-50 text-amber-700"
-                          }`}
+                            }`}
                         >
                           {student.face_status}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-right">
-                        <Link
-                          href={`/students/${student.id}`}
-                          className="inline-flex rounded-lg bg-[#173f5f] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#12334d]"
-                        >
-                          Manage Courses
-                        </Link>
+                        <div className="flex justify-end gap-2">
+                          <Link
+                            href={`/students/${student.id}/face-enrollment`}
+                            className={`inline-flex rounded-lg px-4 py-2 text-xs font-bold transition ${student.face_status === "registered"
+                                ? "border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                                : "bg-[#168aad] text-white hover:bg-[#117a99]"
+                              }`}
+                          >
+                            {student.face_status === "registered"
+                              ? "Review Face"
+                              : "Enroll Face"}
+                          </Link>
+
+                          <Link
+                            href={`/students/${student.id}`}
+                            className="inline-flex rounded-lg bg-[#173f5f] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#12334d]"
+                          >
+                            Manage Courses
+                          </Link>
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -856,9 +867,9 @@ export default function StudentsPage() {
               {students.total === 0
                 ? "No records"
                 : `Showing ${(students.page - 1) * students.page_size + 1}–${Math.min(
-                    students.page * students.page_size,
-                    students.total,
-                  )} of ${students.total}`}
+                  students.page * students.page_size,
+                  students.total,
+                )} of ${students.total}`}
             </p>
 
             <div className="flex items-center gap-2">
@@ -886,11 +897,10 @@ export default function StudentsPage() {
                       page: pageNumber,
                     }))
                   }
-                  className={`h-10 min-w-10 rounded-lg px-3 text-sm font-bold transition ${
-                    students.page === pageNumber
+                  className={`h-10 min-w-10 rounded-lg px-3 text-sm font-bold transition ${students.page === pageNumber
                       ? "bg-[#173f5f] text-white"
                       : "border border-slate-200 text-slate-600 hover:border-[#168aad] hover:text-[#168aad]"
-                  }`}
+                    }`}
                 >
                   {pageNumber}
                 </button>

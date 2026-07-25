@@ -17,3 +17,13 @@ backend/.env
 # Operating system
 Thumbs.db
 .DS_Store
+
+backend/storage/faces/*
+!backend/storage/faces/.gitkeep
+
+backend/models/*
+!backend/models/.gitkeep
+
+# Liveness model files
+backend/models/liveness/*
+!backend/models/liveness/.gitkeep

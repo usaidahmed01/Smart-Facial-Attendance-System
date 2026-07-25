@@ -14,9 +14,20 @@ from app.models import (
     Semester,
     Student,
     StudentCourseEnrollment,
+    FaceProfile,
+    FaceSample,
+    AttendanceRecord,
+    AttendanceSession,
 )
 from app.students import router as students_router
 from app.enrollments import router as enrollments_router
+from app.face_enrollment import router as face_enrollment_router
+from app.face_recognition import router as face_recognition_router
+from app.liveness import router as liveness_router
+from app.attendance import router as attendance_router
+
+
+
 
 Base.metadata.create_all(bind=engine)
 
@@ -41,6 +52,13 @@ app.add_middleware(
 
 app.include_router(students_router)
 app.include_router(enrollments_router)
+app.include_router(face_enrollment_router)
+app.include_router(face_recognition_router)
+app.include_router(liveness_router)
+app.include_router(attendance_router)
+
+
+
 
 
 class SectionCreate(BaseModel):

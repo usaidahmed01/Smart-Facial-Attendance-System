@@ -20,6 +20,18 @@ const navigation = [
     active: false,
   },
   {
+    label: "Recognition Lab",
+    href: "/recognition",
+    available: true,
+    active: false,
+  },
+  {
+    label: "Liveness Lab",
+    href: "/liveness",
+    available: true,
+    active: false,
+  },
+  {
     label: "Course Catalog",
     href: "/academic",
     available: true,
@@ -28,7 +40,7 @@ const navigation = [
   {
     label: "Attendance Sessions",
     href: "/attendance-sessions",
-    available: false,
+    available: true,
     active: false,
   },
   {
@@ -51,22 +63,36 @@ const buildSteps = [
     number: "02",
     title: "Student Registration",
     description: "Student profiles, seat numbers and course assignments.",
-    status: "active",
+    status: "complete",
     href: "/students",
   },
   {
     number: "03",
     title: "Face Enrollment",
     description: "One-time multi-sample facial registration.",
-    status: "pending",
-    href: null,
+    status: "complete",
+    href: "/students",
   },
   {
     number: "04",
-    title: "Live Attendance",
-    description: "Recognition, liveness and attendance marking.",
-    status: "pending",
-    href: null,
+    title: "Live Recognition",
+    description: "Known-student identification and unknown-person rejection.",
+    status: "complete",
+    href: "/recognition",
+  },
+  {
+    number: "05",
+    title: "Liveness Verification",
+    description: "Random active challenges and passive anti-spoofing.",
+    status: "complete",
+    href: "/liveness",
+  },
+  {
+    number: "06",
+    title: "Attendance Sessions",
+    description: "Course selection, verified check-in and duplicate prevention.",
+    status: "active",
+    href: "/attendance-sessions",
   },
 ];
 
@@ -76,6 +102,8 @@ export default function Home() {
   const [dashboardStats, setDashboardStats] = useState({
     registeredStudents: 0,
     pendingFaces: 0,
+    activeSessions: 0,
+    todayAttendance: 0,
   });
 
   useEffect(() => {
@@ -100,23 +128,26 @@ export default function Home() {
         }
 
         try {
-          const studentsResponse = await fetch(
-            `${API_URL}/api/students`,
-            {
-              cache: "no-store",
-            },
-          );
+          const [studentsResponse, attendanceResponse] = await Promise.all([
+            fetch(`${API_URL}/api/students`, { cache: "no-store" }),
+            fetch(`${API_URL}/api/attendance-sessions/summary`, { cache: "no-store" }),
+          ]);
 
-          if (!studentsResponse.ok) {
-            throw new Error("Student summary request failed");
+          if (!studentsResponse.ok || !attendanceResponse.ok) {
+            throw new Error("Dashboard summary request failed");
           }
 
-          const studentsData = await studentsResponse.json();
+          const [studentsData, attendanceData] = await Promise.all([
+            studentsResponse.json(),
+            attendanceResponse.json(),
+          ]);
 
           if (isMounted) {
             setDashboardStats({
               registeredStudents: studentsData.total || 0,
               pendingFaces: studentsData.pending_faces || 0,
+              activeSessions: attendanceData.active_sessions || 0,
+              todayAttendance: attendanceData.today_attendance || 0,
             });
           }
         } catch {
@@ -124,6 +155,8 @@ export default function Home() {
             setDashboardStats({
               registeredStudents: 0,
               pendingFaces: 0,
+              activeSessions: 0,
+              todayAttendance: 0,
             });
           }
         }
@@ -276,6 +309,27 @@ export default function Home() {
                   >
                     Academic Setup
                   </Link>
+
+                  <Link
+                    href="/recognition"
+                    className="inline-flex items-center justify-center rounded-xl bg-white/10 px-5 py-3 text-sm font-bold text-white ring-1 ring-white/20 transition hover:bg-white/15"
+                  >
+                    Recognition Lab
+                  </Link>
+
+                  <Link
+                    href="/liveness"
+                    className="inline-flex items-center justify-center rounded-xl bg-white/10 px-5 py-3 text-sm font-bold text-white ring-1 ring-white/20 transition hover:bg-white/15"
+                  >
+                    Liveness Lab
+                  </Link>
+
+                  <Link
+                    href="/attendance-sessions"
+                    className="inline-flex items-center justify-center rounded-xl bg-cyan-300 px-5 py-3 text-sm font-bold text-[#173f5f] transition hover:bg-cyan-200"
+                  >
+                    Start Attendance Session
+                  </Link>
                 </div>
               </div>
             </section>
@@ -294,15 +348,15 @@ export default function Home() {
               />
 
               <StatusCard
-                label="Active Session"
-                value="None"
-                note="No attendance session running"
+                label="Active Sessions"
+                value={dashboardStats.activeSessions}
+                note="Course attendance sessions currently open"
               />
 
               <StatusCard
-                label="AI Engine"
-                value="Pending"
-                note="Added during recognition phase"
+                label="Attendance Today"
+                value={dashboardStats.todayAttendance}
+                note="Verified attendance records marked today"
               />
             </section>
 
@@ -322,7 +376,7 @@ export default function Home() {
                 </p>
               </div>
 
-              <div className="mt-7 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              <div className="mt-7 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {buildSteps.map((step) => (
                   <article
                     key={step.number}
@@ -369,7 +423,7 @@ export default function Home() {
               </div>
             </section>
 
-            <section className="mt-7 grid gap-5 lg:grid-cols-2">
+            <section className="mt-7 grid gap-5 lg:grid-cols-4">
               <QuickAction
                 eyebrow="Academic Configuration"
                 title="Programs, semesters and sections"
@@ -384,6 +438,22 @@ export default function Home() {
                 description="Create student profiles, extract batch years and apply non-blocking semester guidance."
                 href="/students"
                 buttonLabel="Open Student Registration"
+              />
+
+              <QuickAction
+                eyebrow="Biometric Verification"
+                title="Test identity and liveness"
+                description="Verify a registered student with random facial actions and passive photo or screen attack detection."
+                href="/liveness"
+                buttonLabel="Open Liveness Lab"
+              />
+
+              <QuickAction
+                eyebrow="Live Class Attendance"
+                title="Start a course session"
+                description="Select a course and section, verify students, prevent duplicate check-ins and build the live attendance register."
+                href="/attendance-sessions"
+                buttonLabel="Open Attendance Sessions"
               />
             </section>
           </div>
