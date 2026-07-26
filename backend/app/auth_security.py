@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import os
+import re
+from time import perf_counter
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -15,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal, get_db
-from app.models import AppUser
+from app.models import AppUser, AuditLog
 
 
 SESSION_COOKIE_NAME = "smartface_session"
@@ -45,6 +47,7 @@ VIEWER_BLOCKED_GET_PREFIXES = (
     "/api/liveness",
     "/api/recognition-calibration",
     "/api/auth/users",
+    "/api/system",
 )
 
 
@@ -238,6 +241,100 @@ def require_teacher(
     return current_user
 
 
+
+WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+RESOURCE_ID_PATTERN = re.compile(r"^\d+$")
+
+
+def audit_action(method: str, path: str) -> str:
+    lower_path = path.lower()
+
+    if lower_path.endswith("/close"):
+        return "closed"
+    if "finalize" in lower_path:
+        return "finalized"
+    if "apply" in lower_path:
+        return "applied"
+    if "reset" in lower_path:
+        return "reset"
+
+    return {
+        "POST": "created",
+        "PUT": "replaced",
+        "PATCH": "updated",
+        "DELETE": "deleted",
+    }.get(method, "changed")
+
+
+def audit_resource(path: str) -> tuple[str | None, int | None]:
+    segments = [
+        segment
+        for segment in path.split("/")
+        if segment and segment != "api"
+    ]
+
+    resource_type = segments[0] if segments else None
+    resource_id = None
+
+    for segment in segments[1:]:
+        if RESOURCE_ID_PATTERN.fullmatch(segment):
+            resource_id = int(segment)
+            break
+
+    return resource_type, resource_id
+
+
+def save_audit_log(
+    *,
+    payload: dict[str, Any],
+    request: Request,
+    method: str,
+    path: str,
+    status_code: int,
+    duration_ms: int,
+) -> None:
+    resource_type, resource_id = audit_resource(path)
+    action = audit_action(method, path)
+
+    try:
+        user_id = int(payload["sub"])
+    except (KeyError, TypeError, ValueError):
+        user_id = None
+
+    try:
+        with SessionLocal() as database:
+            database.add(
+                AuditLog(
+                    user_id=user_id,
+                    actor_name=str(payload.get("name") or "Unknown user"),
+                    actor_email=str(payload.get("email") or "Unknown email"),
+                    actor_role=str(payload.get("role") or "unknown"),
+                    action=action,
+                    method=method,
+                    path=path,
+                    query_string=(
+                        request.url.query[:500]
+                        if request.url.query
+                        else None
+                    ),
+                    status_code=status_code,
+                    resource_type=resource_type,
+                    resource_id=resource_id,
+                    description=f"{method} {path}",
+                    ip_address=(
+                        request.client.host
+                        if request.client
+                        else None
+                    ),
+                    duration_ms=duration_ms,
+                )
+            )
+            database.commit()
+    except Exception:
+        # Auditing must never break the requested application action.
+        return
+
+
 def viewer_can_read_path(path: str) -> bool:
     if path == "/api/attendance-sessions/summary":
         return True
@@ -326,4 +423,36 @@ async def enforce_authentication(request: Request, call_next):
                 },
             )
 
-    return await call_next(request)
+    started_at = perf_counter()
+
+    try:
+        response = await call_next(request)
+    except Exception:
+        if method in WRITE_METHODS:
+            save_audit_log(
+                payload=payload,
+                request=request,
+                method=method,
+                path=path,
+                status_code=500,
+                duration_ms=max(
+                    round((perf_counter() - started_at) * 1000),
+                    0,
+                ),
+            )
+        raise
+
+    if method in WRITE_METHODS:
+        save_audit_log(
+            payload=payload,
+            request=request,
+            method=method,
+            path=path,
+            status_code=response.status_code,
+            duration_ms=max(
+                round((perf_counter() - started_at) * 1000),
+                0,
+            ),
+        )
+
+    return response

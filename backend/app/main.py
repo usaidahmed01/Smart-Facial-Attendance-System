@@ -21,7 +21,9 @@ from app.models import (
     AttendanceCorrectionLog,
     AppUser,
     RecognitionCalibrationSample,
-    RecognitionSetting
+    RecognitionSetting,
+    AuditLog,
+    SystemSetting,
 )
 from app.students import router as students_router
 from app.enrollments import router as enrollments_router
@@ -33,6 +35,8 @@ from app.attendance_reports import router as attendance_reports_router
 from app.attendance_analytics import router as attendance_analytics_router
 from app.auth import router as auth_router
 from app.recognition_calibration import router as recognition_calibration_router
+from app.system_management import router as system_management_router
+
 
 
 
@@ -75,6 +79,8 @@ app.include_router(attendance_reports_router)
 app.include_router(attendance_analytics_router)
 app.include_router(auth_router)
 app.include_router(recognition_calibration_router)
+app.include_router(system_management_router)
+
 
 
 

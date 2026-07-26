@@ -19,6 +19,8 @@ const navigation = [
   { label: "Reports", href: "/reports", roles: ["teacher", "viewer"], active: false },
   { label: "Attendance Analytics", href: "/analytics", roles: ["teacher", "viewer"], active: false },
   { label: "Accounts", href: "/users", roles: ["teacher"], active: false },
+  { label: "System Center", href: "/system", roles: ["teacher"], active: false },
+  { label: "QA Diagnostics", href: "/diagnostics", roles: ["teacher"], active: false },
 ];
 
 export default function Home() {
@@ -137,7 +139,7 @@ export default function Home() {
       <div className="mx-auto flex min-h-screen max-w-[1700px]">
         <aside className="hidden w-72 shrink-0 flex-col border-r border-slate-200 bg-white px-5 py-6 lg:flex">
           <div className="flex items-center gap-3 px-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#173f5f] text-lg font-black text-white shadow-lg shadow-slate-300/70">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#80161B] text-lg font-black text-white shadow-lg shadow-slate-300/70">
               SF
             </div>
 
@@ -158,20 +160,20 @@ export default function Home() {
                 href={item.href}
                 className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition ${
                   item.active
-                    ? "bg-[#173f5f] text-white shadow-md shadow-slate-200"
+                    ? "bg-[#80161B] text-white shadow-md shadow-slate-200"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 }`}
               >
                 <span>{item.label}</span>
                 {item.active ? (
-                  <span className="h-2 w-2 rounded-full bg-cyan-300" />
+                  <span className="h-2 w-2 rounded-full bg-white" />
                 ) : null}
               </Link>
             ))}
           </nav>
 
-          <div className="mt-auto rounded-2xl bg-[#173f5f] p-4 text-white">
-            <p className="text-xs font-black uppercase tracking-[0.15em] text-cyan-200">
+          <div className="mt-auto rounded-2xl bg-[#80161B] p-4 text-white">
+            <p className="text-xs font-black uppercase tracking-[0.15em] text-red-100">
               Signed In
             </p>
             <p className="mt-2 truncate text-sm font-black">
@@ -213,7 +215,7 @@ export default function Home() {
         <section className="min-w-0 flex-1">
           <header className="flex min-h-20 flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-white/90 px-5 py-4 backdrop-blur md:px-8">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
                 SmartFace Control Center
               </p>
               <h1 className="mt-1 text-xl font-bold text-slate-900">
@@ -233,26 +235,26 @@ export default function Home() {
 
           <div className="p-5 md:p-8">
             {isViewer ? (
-              <section className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-200 bg-cyan-50 px-5 py-4">
+              <section className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-5 py-4">
                 <div>
-                  <p className="font-black text-[#176b87]">Viewer read-only mode</p>
+                  <p className="font-black text-[#80161B]">Viewer read-only mode</p>
                   <p className="mt-1 text-sm text-cyan-800">
                     You can review students, reports and analytics. All operational changes remain Teacher-only.
                   </p>
                 </div>
-                <Link href="/reports" className="rounded-xl bg-white px-4 py-2.5 text-sm font-black text-[#176b87] ring-1 ring-cyan-200">
+                <Link href="/reports" className="rounded-xl bg-white px-4 py-2.5 text-sm font-black text-[#80161B] ring-1 ring-red-200">
                   Open Reports
                 </Link>
               </section>
             ) : null}
 
-            <section className="relative overflow-hidden rounded-[30px] bg-[#173f5f] text-white shadow-xl shadow-slate-300/60">
-              <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-cyan-300/10 blur-2xl" />
+            <section className="relative overflow-hidden rounded-[30px] bg-[#80161B] text-white shadow-xl shadow-slate-300/60">
+              <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/10 blur-2xl" />
               <div className="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-white/5 blur-2xl" />
 
               <div className="relative grid gap-8 p-7 md:p-10 xl:grid-cols-[1.25fr_0.75fr] xl:items-center">
                 <div>
-                  <div className="inline-flex rounded-full bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.17em] text-cyan-200 ring-1 ring-white/15">
+                  <div className="inline-flex rounded-full bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.17em] text-red-100 ring-1 ring-white/15">
                     AI-Powered Classroom Attendance
                   </div>
 
@@ -273,13 +275,13 @@ export default function Home() {
                       <>
                         <Link
                           href="/attendance-sessions"
-                          className="inline-flex items-center justify-center rounded-xl bg-cyan-300 px-5 py-3 text-sm font-black text-[#173f5f] transition hover:bg-cyan-200"
+                          className="inline-flex items-center justify-center rounded-xl bg-white px-5 py-3 text-sm font-black text-[#80161B] transition hover:bg-red-50"
                         >
                           Start Attendance Session
                         </Link>
                         <Link
                           href="/students"
-                          className="inline-flex items-center justify-center rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#173f5f] transition hover:bg-cyan-50"
+                          className="inline-flex items-center justify-center rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#80161B] transition hover:bg-red-50"
                         >
                           Register Student
                         </Link>
@@ -287,7 +289,7 @@ export default function Home() {
                     ) : (
                       <Link
                         href="/reports"
-                        className="inline-flex items-center justify-center rounded-xl bg-cyan-300 px-5 py-3 text-sm font-black text-[#173f5f] transition hover:bg-cyan-200"
+                        className="inline-flex items-center justify-center rounded-xl bg-white px-5 py-3 text-sm font-black text-[#80161B] transition hover:bg-red-50"
                       >
                         View Reports
                       </Link>
@@ -303,7 +305,7 @@ export default function Home() {
                     {isViewer ? (
                       <Link
                         href="/students"
-                        className="inline-flex items-center justify-center rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#173f5f]"
+                        className="inline-flex items-center justify-center rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#80161B]"
                       >
                         Student Directory
                       </Link>
@@ -314,7 +316,7 @@ export default function Home() {
                 <div className="rounded-[24px] bg-white/10 p-5 ring-1 ring-white/15 backdrop-blur md:p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-[0.16em] text-cyan-200">
+                      <p className="text-xs font-bold uppercase tracking-[0.16em] text-red-100">
                         Today&apos;s Snapshot
                       </p>
                       <p className="mt-2 text-lg font-bold">
@@ -344,7 +346,7 @@ export default function Home() {
                     </div>
                     <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/10">
                       <div
-                        className="h-full rounded-full bg-cyan-300 transition-all"
+                        className="h-full rounded-full bg-white transition-all"
                         style={{ width: `${enrollmentPercentage}%` }}
                       />
                     </div>
@@ -388,7 +390,7 @@ export default function Home() {
               <article className="rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm md:p-7">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#168aad]">
+                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#9B2C31]">
                       Core Workflows
                     </p>
                     <h3 className="mt-2 text-2xl font-bold text-slate-900">
@@ -472,7 +474,7 @@ export default function Home() {
               </article>
 
               <article className="rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm md:p-7">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#168aad]">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#9B2C31]">
                   System Readiness
                 </p>
                 <h3 className="mt-2 text-2xl font-bold text-slate-900">
@@ -509,19 +511,38 @@ export default function Home() {
                   </p>
                 </div>
 
-                <Link
-                  href={isTeacher ? "/students" : "/analytics"}
-                  className="mt-5 inline-flex w-full items-center justify-center rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
-                >
-                  {isTeacher ? "Review Student Readiness" : "Review Attendance Analytics"}
-                </Link>
+                <div className="mt-5 grid gap-2">
+                  <Link
+                    href={isTeacher ? "/students" : "/analytics"}
+                    className="inline-flex w-full items-center justify-center rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                  >
+                    {isTeacher ? "Review Student Readiness" : "Review Attendance Analytics"}
+                  </Link>
+
+                  {isTeacher ? (
+                    <>
+                      <Link
+                        href="/system"
+                        className="inline-flex w-full items-center justify-center rounded-xl bg-[#80161B] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#5A0F13]"
+                      >
+                        Open System Center
+                      </Link>
+                      <Link
+                        href="/diagnostics"
+                        className="inline-flex w-full items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-[#80161B] transition hover:bg-red-100"
+                      >
+                        Run QA Diagnostics
+                      </Link>
+                    </>
+                  ) : null}
+                </div>
               </article>
             </section>
 
             {isTeacher ? (
             <section className="mt-6 rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm md:p-7">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#168aad]">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#9B2C31]">
                   Verification Tools
                 </p>
                 <h3 className="mt-2 text-2xl font-bold text-slate-900">
@@ -579,7 +600,7 @@ function SnapshotItem({ label, value }) {
 
 function StatusCard({ label, value, note, accent }) {
   const accents = {
-    cyan: "bg-cyan-500",
+    cyan: "bg-red-500",
     emerald: "bg-emerald-500",
     amber: "bg-amber-500",
     violet: "bg-violet-500",
@@ -613,13 +634,13 @@ function WorkflowCard({
     <article
       className={`rounded-2xl border p-5 transition hover:-translate-y-0.5 hover:shadow-md ${
         featured
-          ? "border-[#173f5f] bg-[#173f5f] text-white"
+          ? "border-[#80161B] bg-[#80161B] text-white"
           : "border-slate-200 bg-slate-50/70 text-slate-900"
       }`}
     >
       <p
         className={`text-xs font-bold uppercase tracking-[0.16em] ${
-          featured ? "text-cyan-200" : "text-[#168aad]"
+          featured ? "text-red-100" : "text-[#9B2C31]"
         }`}
       >
         {eyebrow}
@@ -636,8 +657,8 @@ function WorkflowCard({
         href={href}
         className={`mt-5 inline-flex rounded-xl px-4 py-2.5 text-sm font-bold transition ${
           featured
-            ? "bg-cyan-300 text-[#173f5f] hover:bg-cyan-200"
-            : "bg-white text-[#173f5f] ring-1 ring-slate-200 hover:bg-slate-100"
+            ? "bg-white text-[#80161B] hover:bg-red-50"
+            : "bg-white text-[#80161B] ring-1 ring-slate-200 hover:bg-slate-100"
         }`}
       >
         {buttonLabel}
@@ -664,14 +685,14 @@ function ReadinessRow({ label, value, ready }) {
 
 function ToolCard({ title, description, href, label }) {
   return (
-    <article className="rounded-2xl border border-slate-200 bg-slate-50/60 p-5 transition hover:border-cyan-200 hover:bg-cyan-50/40">
+    <article className="rounded-2xl border border-slate-200 bg-slate-50/60 p-5 transition hover:border-red-200 hover:bg-red-50/40">
       <h4 className="text-lg font-bold text-slate-900">{title}</h4>
       <p className="mt-2 min-h-14 text-sm leading-6 text-slate-500">
         {description}
       </p>
       <Link
         href={href}
-        className="mt-5 inline-flex text-sm font-bold text-[#168aad] transition hover:text-[#173f5f]"
+        className="mt-5 inline-flex text-sm font-bold text-[#9B2C31] transition hover:text-[#80161B]"
       >
         {label} →
       </Link>

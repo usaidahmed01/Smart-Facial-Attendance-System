@@ -749,3 +749,151 @@ class RecognitionCalibrationSample(Base):
         nullable=False,
         index=True,
     )
+
+
+class SystemSetting(Base):
+    """Teacher-managed local SmartFace system preferences."""
+
+    __tablename__ = "system_settings"
+
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+        default=1,
+    )
+
+    institution_name: Mapped[str] = mapped_column(
+        String(160),
+        nullable=False,
+        default="SmartFace University",
+    )
+
+    timezone_name: Mapped[str] = mapped_column(
+        String(80),
+        nullable=False,
+        default="Asia/Karachi",
+    )
+
+    default_attendance_threshold: Mapped[float] = mapped_column(
+        Float,
+        nullable=False,
+        default=75.0,
+    )
+
+    backup_retention_count: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=10,
+    )
+
+    include_face_images_in_backup: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+    )
+
+    updated_by_user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("app_users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+
+class AuditLog(Base):
+    """Server-generated audit metadata for authenticated write requests."""
+
+    __tablename__ = "audit_logs"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("app_users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+
+    actor_name: Mapped[str] = mapped_column(
+        String(120),
+        nullable=False,
+    )
+
+    actor_email: Mapped[str] = mapped_column(
+        String(150),
+        nullable=False,
+    )
+
+    actor_role: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        index=True,
+    )
+
+    action: Mapped[str] = mapped_column(
+        String(40),
+        nullable=False,
+        index=True,
+    )
+
+    method: Mapped[str] = mapped_column(
+        String(10),
+        nullable=False,
+        index=True,
+    )
+
+    path: Mapped[str] = mapped_column(
+        String(300),
+        nullable=False,
+        index=True,
+    )
+
+    query_string: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True,
+    )
+
+    status_code: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        index=True,
+    )
+
+    resource_type: Mapped[str | None] = mapped_column(
+        String(80),
+        nullable=True,
+        index=True,
+    )
+
+    resource_id: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+        index=True,
+    )
+
+    description: Mapped[str] = mapped_column(
+        String(400),
+        nullable=False,
+    )
+
+    ip_address: Mapped[str | None] = mapped_column(
+        String(64),
+        nullable=True,
+    )
+
+    duration_ms: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=0,
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+        index=True,
+    )
