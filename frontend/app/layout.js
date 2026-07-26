@@ -1,5 +1,6 @@
 import { Geist } from "next/font/google";
 import "./globals.css";
+import Providers from "./providers";
 
 const geist = Geist({
   subsets: ["latin"],
@@ -14,7 +15,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body className={geist.variable}>{children}</body>
+      <body className={geist.variable}><Providers>{children}</Providers></body>
     </html>
   );
 }

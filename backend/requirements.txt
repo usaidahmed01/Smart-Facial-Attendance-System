@@ -8,3 +8,5 @@ opencv-python
 numpy
 mediapipe
 torch
+PyJWT
+pwdlib[argon2]

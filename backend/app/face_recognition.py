@@ -12,7 +12,14 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.face_enrollment import get_face_analyzer, normalize_embedding
-from app.models import FaceProfile, Program, Section, Semester, Student
+from app.models import (
+    FaceProfile,
+    Program,
+    RecognitionSetting,
+    Section,
+    Semester,
+    Student,
+)
 
 
 router = APIRouter(prefix="/api/face-recognition", tags=["Face Recognition"])
@@ -20,9 +27,35 @@ router = APIRouter(prefix="/api/face-recognition", tags=["Face Recognition"])
 MAX_UPLOAD_BYTES = 6 * 1024 * 1024
 MIN_DETECTION_SCORE = 0.65
 MIN_FACE_SIZE = 120
-RECOGNITION_THRESHOLD = 0.50
-AMBIGUITY_MARGIN = 0.05
+DEFAULT_RECOGNITION_THRESHOLD = 0.50
+DEFAULT_AMBIGUITY_MARGIN = 0.05
+
+# Compatibility aliases for any older imports.
+RECOGNITION_THRESHOLD = DEFAULT_RECOGNITION_THRESHOLD
+AMBIGUITY_MARGIN = DEFAULT_AMBIGUITY_MARGIN
 MAX_RETURNED_CANDIDATES = 3
+
+
+
+def get_recognition_settings(database: Session) -> RecognitionSetting:
+    """Return the singleton live-recognition settings row."""
+
+    settings = database.scalar(
+        select(RecognitionSetting).where(RecognitionSetting.id == 1)
+    )
+
+    if settings is None:
+        settings = RecognitionSetting(
+            id=1,
+            recognition_threshold=DEFAULT_RECOGNITION_THRESHOLD,
+            ambiguity_margin=DEFAULT_AMBIGUITY_MARGIN,
+            is_calibrated=False,
+        )
+        database.add(settings)
+        database.commit()
+        database.refresh(settings)
+
+    return settings
 
 
 def build_result(
@@ -38,6 +71,8 @@ def build_result(
     similarity: float | None = None,
     second_best_similarity: float | None = None,
     candidates: list[dict[str, object]] | None = None,
+    recognition_threshold: float = DEFAULT_RECOGNITION_THRESHOLD,
+    ambiguity_margin: float = DEFAULT_AMBIGUITY_MARGIN,
 ) -> dict[str, object]:
     return {
         "status": recognition_status,
@@ -49,8 +84,8 @@ def build_result(
             if second_best_similarity is not None
             else None
         ),
-        "recognition_threshold": RECOGNITION_THRESHOLD,
-        "ambiguity_margin": AMBIGUITY_MARGIN,
+        "recognition_threshold": round(recognition_threshold, 4),
+        "ambiguity_margin": round(ambiguity_margin, 4),
         "processing_ms": round(processing_ms, 1),
         "face": {
             "detection_score": (
@@ -115,6 +150,10 @@ def load_registered_templates(database: Session) -> list[dict[str, object]]:
 def recognize_image(image: np.ndarray, database: Session) -> dict[str, object]:
     """Recognize one decoded OpenCV image and return an API-safe result."""
 
+    settings = get_recognition_settings(database)
+    recognition_threshold = float(settings.recognition_threshold)
+    ambiguity_margin = float(settings.ambiguity_margin)
+
     started_at = time.perf_counter()
     analyzer = get_face_analyzer()
     detected_faces = analyzer.get(image)
@@ -125,6 +164,8 @@ def recognize_image(image: np.ndarray, database: Session) -> dict[str, object]:
             "no_face",
             "No face is visible. Look toward the camera and move into the frame.",
             processing_ms=processing_ms,
+            recognition_threshold=recognition_threshold,
+            ambiguity_margin=ambiguity_margin,
         )
 
     if len(detected_faces) > 1:
@@ -132,6 +173,8 @@ def recognize_image(image: np.ndarray, database: Session) -> dict[str, object]:
             "multiple_faces",
             "Multiple faces are visible. Verification works one person at a time.",
             processing_ms=processing_ms,
+            recognition_threshold=recognition_threshold,
+            ambiguity_margin=ambiguity_margin,
         )
 
     face = detected_faces[0]
@@ -143,6 +186,8 @@ def recognize_image(image: np.ndarray, database: Session) -> dict[str, object]:
 
     common = {
         "processing_ms": processing_ms,
+        "recognition_threshold": recognition_threshold,
+        "ambiguity_margin": ambiguity_margin,
         "detection_score": detection_score,
         "face_width": face_width,
         "face_height": face_height,
@@ -209,7 +254,7 @@ def recognize_image(image: np.ndarray, database: Session) -> dict[str, object]:
         candidates=public_candidates,
     )
 
-    if best_similarity < RECOGNITION_THRESHOLD:
+    if best_similarity < recognition_threshold:
         return build_result(
             "unknown",
             "The face does not match any registered student strongly enough.",
@@ -218,7 +263,7 @@ def recognize_image(image: np.ndarray, database: Session) -> dict[str, object]:
 
     if (
         second_similarity is not None
-        and best_similarity - second_similarity < AMBIGUITY_MARGIN
+        and best_similarity - second_similarity < ambiguity_margin
     ):
         return build_result(
             "ambiguous",
@@ -247,6 +292,8 @@ def decode_upload(file_bytes: bytes) -> np.ndarray:
 
 @router.get("/status")
 def recognition_status(database: Session = Depends(get_db)):
+    settings = get_recognition_settings(database)
+
     registered_profiles = database.scalar(
         select(func.count(FaceProfile.id))
         .join(Student, Student.id == FaceProfile.student_id)
@@ -261,8 +308,9 @@ def recognition_status(database: Session = Depends(get_db)):
     return {
         "ready": registered_profiles > 0,
         "registered_profiles": registered_profiles,
-        "recognition_threshold": RECOGNITION_THRESHOLD,
-        "ambiguity_margin": AMBIGUITY_MARGIN,
+        "recognition_threshold": round(float(settings.recognition_threshold), 4),
+        "ambiguity_margin": round(float(settings.ambiguity_margin), 4),
+        "is_calibrated": settings.is_calibrated,
         "confirmation_frames": 3,
         "mode": "single_person",
     }

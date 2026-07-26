@@ -8,6 +8,8 @@ import {
   useState,
 } from "react";
 import Toast from "../components/Toast";
+import UserMenu from "../components/UserMenu";
+import { useAuth } from "../components/AuthProvider";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
@@ -61,6 +63,7 @@ async function readResponse(response) {
 }
 
 export default function StudentsPage() {
+  const { user, isTeacher, isViewer } = useAuth();
   const [programs, setPrograms] = useState([]);
   const [semesters, setSemesters] = useState([]);
   const [registrationSections, setRegistrationSections] = useState([]);
@@ -86,6 +89,11 @@ export default function StudentsPage() {
   }, []);
 
   const loadRegistrationSections = useCallback(async () => {
+    if (!isTeacher) {
+      setRegistrationSections([]);
+      return;
+    }
+
     if (!form.program_code || !form.semester_number) {
       return;
     }
@@ -122,7 +130,7 @@ export default function StudentsPage() {
       setRegistrationSections([]);
       showToast("error", requestError.message);
     }
-  }, [form.program_code, form.semester_number, showToast]);
+  }, [form.program_code, form.semester_number, isTeacher, showToast]);
 
   const loadDirectorySections = useCallback(async () => {
     if (!directory.program_code || !directory.semester_number) {
@@ -271,6 +279,11 @@ export default function StudentsPage() {
   }, [searchInput]);
 
   useEffect(() => {
+    if (!isTeacher) {
+      setSeatPreview(null);
+      return undefined;
+    }
+
     const seatNumber = form.seat_number.trim().toUpperCase();
 
     if (!/^B\d{11}$/.test(seatNumber)) {
@@ -298,7 +311,7 @@ export default function StudentsPage() {
     }, 350);
 
     return () => window.clearTimeout(timeout);
-  }, [form.seat_number, form.semester_number]);
+  }, [form.seat_number, form.semester_number, isTeacher]);
 
   function updateForm(field, value) {
     setForm((currentForm) => ({
@@ -317,6 +330,14 @@ export default function StudentsPage() {
 
   async function handleRegisterStudent(event) {
     event.preventDefault();
+
+    if (!isTeacher) {
+      showToast(
+        "warning",
+        "Viewer accounts cannot register students.",
+      );
+      return;
+    }
 
     if (!form.section_id) {
       showToast(
@@ -403,19 +424,22 @@ export default function StudentsPage() {
             <h1 className="mt-1 text-xl font-bold">Student Management</h1>
           </div>
 
-          <div className="flex gap-3">
-            <Link
-              href="/academic"
-              className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-[#168aad] hover:text-[#168aad]"
-            >
-              Academic Setup
-            </Link>
+          <div className="flex items-center gap-3">
+            {isTeacher ? (
+              <Link
+                href="/academic"
+                className="hidden rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-[#168aad] hover:text-[#168aad] sm:inline-flex"
+              >
+                Academic Setup
+              </Link>
+            ) : null}
             <Link
               href="/"
-              className="rounded-xl bg-[#173f5f] px-4 py-2.5 text-sm font-semibold text-white"
+              className="hidden rounded-xl bg-[#173f5f] px-4 py-2.5 text-sm font-semibold text-white sm:inline-flex"
             >
               Overview
             </Link>
+            <UserMenu />
           </div>
         </div>
       </header>
@@ -423,19 +447,22 @@ export default function StudentsPage() {
       <div className="mx-auto max-w-[1500px] p-5 md:p-8">
         <section className="rounded-[28px] bg-[#173f5f] p-7 text-white shadow-xl shadow-slate-300/60 md:p-10">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cyan-200">
-            One-Time Student Registration
+            {isTeacher ? "One-Time Student Registration" : "Read-Only Student Directory"}
           </p>
           <h2 className="mt-4 max-w-4xl text-3xl font-bold leading-tight md:text-5xl">
-            Register students once, then manage them by program,
-            semester and section.
+            {isTeacher
+              ? "Register students once, then manage them by program, semester and section."
+              : "Review students by program, semester and section without changing academic or biometric records."}
           </h2>
           <p className="mt-5 max-w-3xl text-sm leading-7 text-slate-200 md:text-base">
-            The directory is separated into academic cohorts and uses
-            server-side pagination, so large student populations remain easy
-            to search and manage.
+            {isTeacher
+              ? "The directory is separated into academic cohorts and uses server-side pagination, so large student populations remain easy to search and manage."
+              : "Viewer access provides the same filtered directory and attendance links while registration, course assignment and face enrollment remain disabled."}
           </p>
         </section>
 
+        {isTeacher ? (
+          <>
         <section className="mt-7 rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -555,10 +582,11 @@ export default function StudentsPage() {
 
             {seatPreview ? (
               <div
-                className={`md:col-span-2 xl:col-span-3 rounded-2xl border p-4 ${seatPreview.warning
+                className={`md:col-span-2 xl:col-span-3 rounded-2xl border p-4 ${
+                  seatPreview.warning
                     ? "border-amber-200 bg-amber-50"
                     : "border-cyan-200 bg-cyan-50"
-                  }`}
+                }`}
               >
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                   <p className="text-sm font-bold text-slate-900">
@@ -600,6 +628,24 @@ export default function StudentsPage() {
             </button>
           </form>
         </section>
+
+          </>
+        ) : (
+          <>
+        <section className="mt-7 rounded-[24px] border border-cyan-200 bg-cyan-50 p-6 shadow-sm md:p-8">
+          <p className="text-xs font-black uppercase tracking-[0.18em] text-[#168aad]">
+            Viewer Read-Only Access
+          </p>
+          <h3 className="mt-2 text-2xl font-black text-slate-900">
+            Student records are available for review.
+          </h3>
+          <p className="mt-3 max-w-3xl text-sm leading-7 text-cyan-900">
+            Registration, academic-course changes and facial enrollment require a Teacher account. Use the directory below to open each student's attendance analytics.
+          </p>
+        </section>
+
+          </>
+        )}
 
         <section className="mt-7 rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
@@ -708,10 +754,11 @@ export default function StudentsPage() {
                     onClick={() =>
                       updateDirectory("section_id", String(section.id))
                     }
-                    className={`rounded-xl px-5 py-2.5 text-sm font-bold transition ${isActive
+                    className={`rounded-xl px-5 py-2.5 text-sm font-bold transition ${
+                      isActive
                         ? "bg-[#173f5f] text-white shadow-md shadow-slate-200"
                         : "border border-slate-200 bg-slate-50 text-slate-600 hover:border-cyan-200 hover:text-[#168aad]"
-                      }`}
+                    }`}
                   >
                     Section {section.name}
                   </button>
@@ -775,7 +822,7 @@ export default function StudentsPage() {
                   <th className="px-6 py-4">Batch</th>
                   <th className="px-6 py-4">Status</th>
                   <th className="px-6 py-4">Face Status</th>
-                  <th className="px-6 py-4 text-right">Courses</th>
+                  <th className="px-6 py-4 text-right">{isTeacher ? "Management" : "Attendance"}</th>
                 </tr>
               </thead>
 
@@ -825,35 +872,41 @@ export default function StudentsPage() {
                       </td>
                       <td className="px-6 py-4">
                         <span
-                          className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${student.face_status === "registered"
+                          className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${
+                            student.face_status === "registered"
                               ? "bg-emerald-50 text-emerald-700"
                               : "bg-amber-50 text-amber-700"
-                            }`}
+                          }`}
                         >
                           {student.face_status}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-right">
-                        <div className="flex justify-end gap-2">
+                        {isTeacher ? (
+                          <div className="flex justify-end gap-2">
+                            <Link
+                              href={`/students/${student.id}/face-enrollment`}
+                              className="inline-flex rounded-lg border border-cyan-200 bg-cyan-50 px-3 py-2 text-xs font-bold text-[#168aad] transition hover:bg-cyan-100"
+                            >
+                              {student.face_status === "registered"
+                                ? "Review Face"
+                                : "Enroll Face"}
+                            </Link>
+                            <Link
+                              href={`/students/${student.id}`}
+                              className="inline-flex rounded-lg bg-[#173f5f] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#12334d]"
+                            >
+                              Manage Courses
+                            </Link>
+                          </div>
+                        ) : (
                           <Link
-                            href={`/students/${student.id}/face-enrollment`}
-                            className={`inline-flex rounded-lg px-4 py-2 text-xs font-bold transition ${student.face_status === "registered"
-                                ? "border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                                : "bg-[#168aad] text-white hover:bg-[#117a99]"
-                              }`}
-                          >
-                            {student.face_status === "registered"
-                              ? "Review Face"
-                              : "Enroll Face"}
-                          </Link>
-
-                          <Link
-                            href={`/students/${student.id}`}
+                            href={`/analytics/students/${student.id}`}
                             className="inline-flex rounded-lg bg-[#173f5f] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#12334d]"
                           >
-                            Manage Courses
+                            View Attendance
                           </Link>
-                        </div>
+                        )}
                       </td>
                     </tr>
                   ))
@@ -867,9 +920,9 @@ export default function StudentsPage() {
               {students.total === 0
                 ? "No records"
                 : `Showing ${(students.page - 1) * students.page_size + 1}–${Math.min(
-                  students.page * students.page_size,
-                  students.total,
-                )} of ${students.total}`}
+                    students.page * students.page_size,
+                    students.total,
+                  )} of ${students.total}`}
             </p>
 
             <div className="flex items-center gap-2">
@@ -897,10 +950,11 @@ export default function StudentsPage() {
                       page: pageNumber,
                     }))
                   }
-                  className={`h-10 min-w-10 rounded-lg px-3 text-sm font-bold transition ${students.page === pageNumber
+                  className={`h-10 min-w-10 rounded-lg px-3 text-sm font-bold transition ${
+                    students.page === pageNumber
                       ? "bg-[#173f5f] text-white"
                       : "border border-slate-200 text-slate-600 hover:border-[#168aad] hover:text-[#168aad]"
-                    }`}
+                  }`}
                 >
                   {pageNumber}
                 </button>

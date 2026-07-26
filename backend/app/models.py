@@ -581,3 +581,171 @@ class AttendanceCorrectionLog(Base):
         server_default=func.now(),
         nullable=False,
     )
+
+
+class AppUser(Base):
+    """A SmartFace Teacher or read-only Viewer account."""
+
+    __tablename__ = "app_users"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "email",
+            name="uq_app_users_email",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    full_name: Mapped[str] = mapped_column(
+        String(120),
+        nullable=False,
+    )
+
+    email: Mapped[str] = mapped_column(
+        String(150),
+        nullable=False,
+        index=True,
+    )
+
+    password_hash: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+    )
+
+    role: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default="viewer",
+        index=True,
+    )
+
+    is_active: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        index=True,
+    )
+
+    last_login_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+
+
+class RecognitionSetting(Base):
+    """Current recognition decision values used by all live workflows."""
+
+    __tablename__ = "recognition_settings"
+
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+        default=1,
+    )
+
+    recognition_threshold: Mapped[float] = mapped_column(
+        Float,
+        nullable=False,
+        default=0.50,
+    )
+
+    ambiguity_margin: Mapped[float] = mapped_column(
+        Float,
+        nullable=False,
+        default=0.05,
+    )
+
+    is_calibrated: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+    )
+
+    updated_by_user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("app_users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+
+class RecognitionCalibrationSample(Base):
+    """Independent known or unknown probe embedding used for calibration."""
+
+    __tablename__ = "recognition_calibration_samples"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    sample_type: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        index=True,
+    )
+
+    expected_student_id: Mapped[int | None] = mapped_column(
+        ForeignKey("students.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
+
+    embedding: Mapped[list[float]] = mapped_column(
+        JSON,
+        nullable=False,
+    )
+
+    detection_score: Mapped[float] = mapped_column(
+        Float,
+        nullable=False,
+    )
+
+    blur_score: Mapped[float] = mapped_column(
+        Float,
+        nullable=False,
+    )
+
+    brightness: Mapped[float] = mapped_column(
+        Float,
+        nullable=False,
+    )
+
+    face_width: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+    )
+
+    face_height: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+    )
+
+    captured_by_user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("app_users.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+        index=True,
+    )

@@ -19,6 +19,9 @@ from app.models import (
     AttendanceRecord,
     AttendanceSession,
     AttendanceCorrectionLog,
+    AppUser,
+    RecognitionCalibrationSample,
+    RecognitionSetting
 )
 from app.students import router as students_router
 from app.enrollments import router as enrollments_router
@@ -27,6 +30,15 @@ from app.face_recognition import router as face_recognition_router
 from app.liveness import router as liveness_router
 from app.attendance import router as attendance_router
 from app.attendance_reports import router as attendance_reports_router
+from app.attendance_analytics import router as attendance_analytics_router
+from app.auth import router as auth_router
+from app.recognition_calibration import router as recognition_calibration_router
+
+
+
+from app.auth_security import enforce_authentication
+
+
 
 
 
@@ -40,6 +52,7 @@ app = FastAPI(
     version="0.2.0",
 )
 
+app.middleware("http")(enforce_authentication)
 
 app.add_middleware(
     CORSMiddleware,
@@ -59,6 +72,11 @@ app.include_router(face_recognition_router)
 app.include_router(liveness_router)
 app.include_router(attendance_router)
 app.include_router(attendance_reports_router)
+app.include_router(attendance_analytics_router)
+app.include_router(auth_router)
+app.include_router(recognition_calibration_router)
+
+
 
 
 

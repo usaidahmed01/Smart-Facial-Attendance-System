@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from app.auth_security import require_teacher
 from app.attendance_service import (
     count_eligible_students,
     finalize_absent_records,
@@ -23,6 +24,7 @@ from app.models import (
     AttendanceCorrectionLog,
     AttendanceRecord,
     AttendanceSession,
+    AppUser,
     Course,
     Program,
     Section,
@@ -42,7 +44,6 @@ class AttendanceCorrectionPayload(BaseModel):
 
     status: Literal["present", "absent"]
     reason: str = Field(min_length=5, max_length=300)
-    changed_by: str = Field(min_length=2, max_length=120)
 
 
 def utc_now() -> datetime:
@@ -254,6 +255,7 @@ def list_reports(
     statement = (
         select(
             AttendanceSession,
+    AppUser,
             Course,
             Section,
             Program,
@@ -455,6 +457,7 @@ def get_session_report(
 @router.post("/session/{session_id}/finalize-absentees")
 def finalize_session_absentees(
     session_id: int,
+    _teacher: AppUser = Depends(require_teacher),
     database: Session = Depends(get_db),
 ):
     session, _course, _section, _program, _semester = get_report_context(
@@ -483,6 +486,7 @@ def correct_attendance_status(
     session_id: int,
     student_id: int,
     payload: AttendanceCorrectionPayload,
+    current_teacher: AppUser = Depends(require_teacher),
     database: Session = Depends(get_db),
 ):
     session, _course, _section, _program, _semester = get_report_context(
@@ -566,7 +570,7 @@ def correct_attendance_status(
         previous_recognition_similarity=previous_similarity,
         previous_passive_real_score=previous_passive_score,
         reason=normalize_text(payload.reason),
-        changed_by=normalize_text(payload.changed_by),
+        changed_by=current_teacher.full_name,
         corrected_at=timestamp,
     )
     database.add(correction)
