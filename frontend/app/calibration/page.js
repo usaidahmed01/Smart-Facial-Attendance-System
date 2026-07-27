@@ -358,7 +358,7 @@ export default function RecognitionCalibrationPage() {
       <header className="border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex min-h-20 max-w-[1600px] flex-wrap items-center justify-between gap-4 px-5 py-4 md:px-8">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#168aad]">
+            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
               Recognition Quality Lab
             </p>
             <h1 className="mt-1 text-xl font-black">
@@ -375,7 +375,7 @@ export default function RecognitionCalibrationPage() {
             </Link>
             <Link
               href="/"
-              className="hidden rounded-xl bg-[#173f5f] px-4 py-2.5 text-sm font-bold text-white sm:inline-flex"
+              className="hidden rounded-xl bg-[#80161B] px-4 py-2.5 text-sm font-bold text-white sm:inline-flex"
             >
               Dashboard
             </Link>
@@ -385,11 +385,11 @@ export default function RecognitionCalibrationPage() {
       </header>
 
       <div className="mx-auto max-w-[1600px] p-5 md:p-8">
-        <section className="relative overflow-hidden rounded-[30px] bg-[#173f5f] p-7 text-white shadow-xl shadow-slate-300/60 md:p-9">
-          <div className="absolute -right-24 -top-28 h-80 w-80 rounded-full bg-cyan-300/10 blur-3xl" />
+        <section className="relative overflow-hidden rounded-[30px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/60 md:p-9">
+          <div className="absolute -right-24 -top-28 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
           <div className="relative grid gap-8 xl:grid-cols-[1.2fr_0.8fr] xl:items-end">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.2em] text-cyan-200">
+              <p className="text-xs font-black uppercase tracking-[0.2em] text-red-100">
                 Independent Probe Evaluation
               </p>
               <h2 className="mt-4 max-w-4xl text-3xl font-black leading-tight md:text-5xl">
@@ -403,7 +403,7 @@ export default function RecognitionCalibrationPage() {
             <div className="rounded-2xl bg-white/10 p-5 ring-1 ring-white/15">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.14em] text-cyan-200">
+                  <p className="text-xs font-black uppercase tracking-[0.14em] text-red-100">
                     Data Confidence
                   </p>
                   <p className="mt-2 text-2xl font-black capitalize">
@@ -460,7 +460,7 @@ export default function RecognitionCalibrationPage() {
           <article className="overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-[#168aad]">
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
                   Calibration Capture
                 </p>
                 <h3 className="mt-1 text-2xl font-black">Collect a labeled probe</h3>
@@ -538,7 +538,7 @@ export default function RecognitionCalibrationPage() {
                   <button
                     type="button"
                     onClick={startCamera}
-                    className="rounded-xl bg-[#173f5f] px-5 py-3 text-sm font-black text-white"
+                    className="rounded-xl bg-[#80161B] px-5 py-3 text-sm font-black text-white"
                   >
                     Start Camera
                   </button>
@@ -548,7 +548,7 @@ export default function RecognitionCalibrationPage() {
                       type="button"
                       onClick={captureProbe}
                       disabled={capturing}
-                      className="rounded-xl bg-[#168aad] px-5 py-3 text-sm font-black text-white disabled:opacity-60"
+                      className="rounded-xl bg-[#9B2C31] px-5 py-3 text-sm font-black text-white disabled:opacity-60"
                     >
                       {capturing ? "Analyzing Probe…" : "Capture Calibration Probe"}
                     </button>
@@ -563,7 +563,7 @@ export default function RecognitionCalibrationPage() {
                 )}
               </div>
 
-              <div className="mt-5 rounded-2xl border border-cyan-100 bg-cyan-50/70 p-4 text-sm leading-6 text-cyan-900">
+              <div className="mt-5 rounded-2xl border border-red-100 bg-red-50/70 p-4 text-sm leading-6 text-cyan-900">
                 {sampleType === "known" ? (
                   <>
                     Confirm the person in front of the camera is exactly the selected enrolled student. Capture varied neutral, slight-left, slight-right and normal-lighting probes on a later session than enrollment when possible.
@@ -578,7 +578,7 @@ export default function RecognitionCalibrationPage() {
           </article>
 
           <article className="rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm md:p-7">
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#168aad]">
+            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
               Recommended Decision Values
             </p>
             <h3 className="mt-2 text-2xl font-black">Calibration result</h3>
@@ -650,7 +650,7 @@ export default function RecognitionCalibrationPage() {
               type="button"
               onClick={applyRecommendation}
               disabled={applying || loading}
-              className="mt-5 w-full rounded-xl bg-[#173f5f] px-5 py-3 text-sm font-black text-white disabled:opacity-60"
+              className="mt-5 w-full rounded-xl bg-[#80161B] px-5 py-3 text-sm font-black text-white disabled:opacity-60"
             >
               {applying ? "Applying Settings…" : "Apply Recommended Settings"}
             </button>
@@ -665,7 +665,7 @@ export default function RecognitionCalibrationPage() {
           <article className="rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm md:p-7">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-[#168aad]">
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
                   Score Separation
                 </p>
                 <h3 className="mt-2 text-2xl font-black">Genuine vs impostor similarities</h3>
@@ -692,7 +692,7 @@ export default function RecognitionCalibrationPage() {
           </article>
 
           <article className="rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm md:p-7">
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#168aad]">
+            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
               Calibration Discipline
             </p>
             <h3 className="mt-2 text-2xl font-black">How to collect useful probes</h3>
@@ -727,7 +727,7 @@ export default function RecognitionCalibrationPage() {
         <section className="mt-6 overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.18em] text-[#168aad]">
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
                 Recent Probes
               </p>
               <h3 className="mt-1 text-2xl font-black">Calibration capture log</h3>
@@ -819,8 +819,8 @@ export default function RecognitionCalibrationPage() {
         }
 
         .calibration-input:focus {
-          border-color: #168aad;
-          box-shadow: 0 0 0 4px rgb(22 138 173 / 0.12);
+          border-color: #9B2C31;
+          box-shadow: 0 0 0 4px rgb(128 22 27 / 0.12);
         }
       `}</style>
     </main>
@@ -831,7 +831,7 @@ function MetricCard({ label, value, note, tone = "default" }) {
   return (
     <article className={`rounded-2xl border p-5 shadow-sm ${
       tone === "highlight"
-        ? "border-cyan-200 bg-cyan-50/70"
+        ? "border-red-200 bg-red-50/70"
         : "border-slate-200 bg-white"
     }`}>
       <p className="text-sm font-semibold text-slate-500">{label}</p>
@@ -880,7 +880,7 @@ function ComparisonRow({ label, current, recommended }) {
           {current}
         </span>
         <span className="text-slate-300">→</span>
-        <span className="rounded-lg bg-cyan-100 px-2.5 py-1.5 text-[#176b87]">
+        <span className="rounded-lg bg-red-100 px-2.5 py-1.5 text-[#80161B]">
           {recommended}
         </span>
       </div>
@@ -980,7 +980,7 @@ function ScorePlot({ genuine, impostor, currentThreshold, recommendedThreshold }
             x2={toX(recommendedThreshold)}
             y1="22"
             y2="220"
-            stroke="#168aad"
+            stroke="#9B2C31"
             strokeWidth="4"
           />
           <text
@@ -988,7 +988,7 @@ function ScorePlot({ genuine, impostor, currentThreshold, recommendedThreshold }
             y="18"
             textAnchor="start"
             fontSize="12"
-            fill="#168aad"
+            fill="#9B2C31"
             fontWeight="900"
           >
             Recommended {formatScore(recommendedThreshold)}
@@ -1015,7 +1015,7 @@ function ScoreSummary({ label, value }) {
 function Guidance({ number, text }) {
   return (
     <div className="flex gap-3">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-cyan-100 text-xs font-black text-[#168aad]">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-red-100 text-xs font-black text-[#9B2C31]">
         {number}
       </span>
       <p className="pt-1 text-sm leading-6 text-slate-600">{text}</p>

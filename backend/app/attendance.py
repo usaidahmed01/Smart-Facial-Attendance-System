@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import random
 import secrets
 import threading
 import time
@@ -16,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.attendance_service import finalize_absent_records
 from app.database import get_db
 from app.face_recognition import MAX_UPLOAD_BYTES, decode_upload, recognize_image
-from app.liveness import run_active_analysis, run_passive_anti_spoofing
+from app.liveness import run_active_analysis
 from app.models import (
     AttendanceRecord,
     AttendanceSession,
@@ -33,9 +32,9 @@ from app.models import (
 router = APIRouter(prefix="/api/attendance-sessions", tags=["Attendance Sessions"])
 
 IDENTITY_CONFIRMATION_FRAMES = 3
-CHALLENGE_CONFIRMATION_FRAMES = 2
 VERIFICATION_TTL_SECONDS = 180
-SUPPORTED_CHALLENGES = ("blink", "smile", "mouth_open")
+HEAD_CENTER_THRESHOLD_DEGREES = 6.0
+SUPPORTED_CHALLENGES = ("head_movement",)
 
 _verifications: dict[str, dict[str, object]] = {}
 _verification_lock = threading.Lock()
@@ -180,9 +179,7 @@ def student_is_eligible(
 
 def challenge_label(challenge: str) -> str:
     return {
-        "blink": "Blink once",
-        "smile": "Smile naturally",
-        "mouth_open": "Open your mouth",
+        "head_movement": "Move your head slightly left or right",
     }.get(challenge, challenge.replace("_", " ").title())
 
 
@@ -216,39 +213,29 @@ def challenge_completed(
     active: dict[str, object],
     tracker: dict[str, object],
 ) -> bool:
-    if not active.get("face_found"):
+    """Verify a natural center-to-side head movement.
+
+    The student must first look roughly toward the camera, then move their head
+    left or right. This avoids accepting a single static frame where the head
+    was already turned before verification started.
+    """
+
+    if challenge != "head_movement" or not active.get("face_found"):
         return False
 
-    if challenge == "blink":
-        if active.get("eyes_open") and not tracker.get("closed_seen"):
-            tracker["open_seen"] = True
-        if tracker.get("open_seen") and active.get("blink_detected"):
-            tracker["closed_seen"] = True
-        return bool(tracker.get("closed_seen") and active.get("eyes_open"))
+    yaw = float(active.get("yaw_degrees") or 0.0)
 
-    if challenge == "smile":
-        if active.get("smile_neutral"):
-            tracker["neutral_seen"] = True
-        if tracker.get("neutral_seen") and active.get("smile_detected"):
-            tracker["confirmation_count"] = int(
-                tracker.get("confirmation_count", 0)
-            ) + 1
-        elif not active.get("smile_detected"):
-            tracker["confirmation_count"] = 0
-        return int(tracker.get("confirmation_count", 0)) >= CHALLENGE_CONFIRMATION_FRAMES
+    if abs(yaw) <= HEAD_CENTER_THRESHOLD_DEGREES:
+        tracker["center_seen"] = True
 
-    if challenge == "mouth_open":
-        if active.get("mouth_closed"):
-            tracker["closed_seen"] = True
-        if tracker.get("closed_seen") and active.get("mouth_open_detected"):
-            tracker["confirmation_count"] = int(
-                tracker.get("confirmation_count", 0)
-            ) + 1
-        elif not active.get("mouth_open_detected"):
-            tracker["confirmation_count"] = 0
-        return int(tracker.get("confirmation_count", 0)) >= CHALLENGE_CONFIRMATION_FRAMES
+    moved_left = bool(active.get("turn_left_detected"))
+    moved_right = bool(active.get("turn_right_detected"))
 
-    return False
+    if tracker.get("center_seen") and (moved_left or moved_right):
+        tracker["movement_seen"] = True
+        tracker["direction"] = "left" if moved_left else "right"
+
+    return bool(tracker.get("movement_seen"))
 
 
 def verification_response(
@@ -560,7 +547,7 @@ def start_attendance_verification(
     with _verification_lock:
         cleanup_expired_verifications()
         verification_id = secrets.token_urlsafe(18)
-        challenges = random.sample(list(SUPPORTED_CHALLENGES), 2)
+        challenges = list(SUPPORTED_CHALLENGES)
         verification = {
             "id": verification_id,
             "session_id": session.id,
@@ -692,7 +679,7 @@ async def process_attendance_frame(
             return verification_response(
                 verification,
                 "identity_confirmed",
-                "Identity confirmed. Complete the requested facial action.",
+                "Identity confirmed. Move your head slightly left or right.",
                 recognition=recognition,
             )
 
@@ -720,56 +707,13 @@ async def process_attendance_frame(
         challenge = challenges[challenge_index]
         tracker = verification["challenge_tracker"]
 
-        if challenge_completed(challenge, active, tracker):
-            verification["challenge_index"] = challenge_index + 1
-            verification["challenge_tracker"] = {}
-
-            if int(verification["challenge_index"]) >= len(challenges):
-                verification["stage"] = "passive"
-                return verification_response(
-                    verification,
-                    "challenges_complete",
-                    "Active challenges passed. Hold still for the final anti-spoofing check.",
-                    recognition=recognition,
-                    active=active,
-                )
-
+        if not challenge_completed(challenge, active, tracker):
             return verification_response(
                 verification,
-                "challenge_complete",
-                "Challenge completed. Perform the next requested action.",
+                "challenge_in_progress",
+                f"Please complete: {challenge_label(challenge)}.",
                 recognition=recognition,
                 active=active,
-            )
-
-        return verification_response(
-            verification,
-            "challenge_in_progress",
-            f"Please complete: {challenge_label(challenge)}.",
-            recognition=recognition,
-            active=active,
-        )
-
-    if verification["stage"] == "passive":
-        bbox = recognition.get("face", {}).get("bbox")
-        if not bbox:
-            return verification_response(
-                verification,
-                "low_quality",
-                "A reliable face area was not available. Hold still and try again.",
-                recognition=recognition,
-            )
-
-        passive = run_passive_anti_spoofing(image, bbox)
-        if not passive.get("passed"):
-            with _verification_lock:
-                _verifications.pop(verification_id, None)
-            return verification_response(
-                verification,
-                "spoof_rejected",
-                passive.get("message", "Possible photo or screen attack detected."),
-                recognition=recognition,
-                passive=passive,
             )
 
         existing_record = database.scalar(
@@ -792,7 +736,7 @@ async def process_attendance_frame(
                 "already_marked",
                 "Attendance was already marked for this student in this session.",
                 recognition=recognition,
-                passive=passive,
+                active=active,
                 attendance=attendance,
             )
 
@@ -800,9 +744,11 @@ async def process_attendance_frame(
             session_id=session.id,
             student_id=recognized_student_id,
             status="present",
-            method="face_liveness",
+            method="face_head_movement",
             recognition_similarity=float(recognition.get("similarity") or 0.0),
-            passive_real_score=float(passive.get("real_score") or 0.0),
+            # Retain the existing database column as a successful liveness
+            # verification indicator for backward compatibility.
+            passive_real_score=1.0,
             marked_at=utc_now(),
         )
         database.add(attendance_record)
@@ -816,15 +762,18 @@ async def process_attendance_frame(
             "marked_at": attendance_record.marked_at.isoformat(),
         }
 
+        verification["challenge_index"] = challenge_index + 1
+        verification["stage"] = "complete"
+
         with _verification_lock:
             _verifications.pop(verification_id, None)
 
         return verification_response(
             verification,
             "attendance_marked",
-            "Identity and liveness verified. Attendance marked successfully.",
+            "Identity and natural head movement verified. Attendance marked successfully.",
             recognition=recognition,
-            passive=passive,
+            active=active,
             attendance=attendance,
         )
 

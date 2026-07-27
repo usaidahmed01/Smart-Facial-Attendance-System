@@ -98,7 +98,7 @@ export default function SessionReportPage() {
   }
 
   if (!data) {
-    return <main className="min-h-screen bg-[#f4f7fb] px-5 py-20 text-center"><p className="text-xl font-bold">Report not available</p><Link href="/reports" className="mt-5 inline-flex rounded-xl bg-[#173f5f] px-5 py-3 text-sm font-bold text-white">Back to reports</Link></main>;
+    return <main className="min-h-screen bg-[#f4f7fb] px-5 py-20 text-center"><p className="text-xl font-bold">Report not available</p><Link href="/reports" className="mt-5 inline-flex rounded-xl bg-[#80161B] px-5 py-3 text-sm font-bold text-white">Back to reports</Link></main>;
   }
 
   const { session, summary } = data;
@@ -110,12 +110,12 @@ export default function SessionReportPage() {
       <header className="border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-4 px-5 py-5 md:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">Attendance Report</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">Attendance Report</p>
             <h1 className="mt-1 text-2xl font-bold">{session.course.code} · {session.section.name}</h1>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Link href="/reports" className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700">All reports</Link>
-            <a href={`${API_URL}/api/attendance-reports/session/${sessionId}/export.csv`} className="rounded-xl bg-[#168aad] px-4 py-2.5 text-sm font-bold text-white">Export CSV</a>
+            <a href={`${API_URL}/api/attendance-reports/session/${sessionId}/export.csv`} className="rounded-xl bg-[#9B2C31] px-4 py-2.5 text-sm font-bold text-white">Export CSV</a>
             <UserMenu compact />
           </div>
         </div>
@@ -123,15 +123,15 @@ export default function SessionReportPage() {
 
       <div className="mx-auto max-w-[1600px] p-5 md:p-8">
         {isViewer ? (
-          <section className="mb-5 rounded-2xl border border-cyan-200 bg-cyan-50 px-5 py-4">
-            <p className="font-black text-[#176b87]">Viewer read-only report</p>
+          <section className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-5 py-4">
+            <p className="font-black text-[#80161B]">Viewer read-only report</p>
             <p className="mt-1 text-sm text-cyan-900">
               You can inspect and export this report. Finalizing absentees and correcting attendance require a Teacher account.
             </p>
           </section>
         ) : null}
 
-        <section className="rounded-[30px] bg-[#173f5f] p-7 text-white shadow-xl shadow-slate-300/60 md:p-9">
+        <section className="rounded-[30px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/60 md:p-9">
           <div className="flex flex-wrap items-end justify-between gap-7">
             <div>
               <div className="flex flex-wrap items-center gap-2">
@@ -171,18 +171,18 @@ export default function SessionReportPage() {
         ) : null}
 
         {session.status === "active" ? (
-          <section className="mt-6 rounded-2xl border border-cyan-200 bg-cyan-50 p-5 text-sm text-cyan-900">The session is still active. Students without a verified record appear as <strong>Pending</strong>. Close the session to automatically finalize them as absent.</section>
+          <section className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-cyan-900">The session is still active. Students without a verified record appear as <strong>Pending</strong>. Close the session to automatically finalize them as absent.</section>
         ) : null}
 
         <section className="mt-7 overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 px-5 py-5 md:px-7">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">Student Roster</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">Student Roster</p>
               <h3 className="mt-1 text-xl font-bold">{filteredRoster.length} students shown</h3>
             </div>
             <div className="flex flex-wrap gap-3">
-              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name or seat number" className="min-w-64 rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-[#168aad]" />
-              <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-[#168aad]">
+              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name or seat number" className="min-w-64 rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-[#9B2C31]" />
+              <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-[#9B2C31]">
                 <option value="all">All statuses</option>
                 <option value="present">Present</option>
                 <option value="absent">Absent</option>
@@ -220,7 +220,7 @@ export default function SessionReportPage() {
 
         <section className="mt-7 rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">Audit Trail</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">Audit Trail</p>
             <h3 className="mt-2 text-2xl font-bold">Manual correction history</h3>
             <p className="mt-2 text-sm text-slate-500">Every change preserves the old status, operator name, reason and timestamp.</p>
           </div>
@@ -239,17 +239,17 @@ export default function SessionReportPage() {
       {selectedStudent && isTeacher ? (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm">
           <form onSubmit={saveCorrection} className="w-full max-w-lg rounded-[26px] bg-white p-6 shadow-2xl md:p-8">
-            <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#168aad]">Manual Correction</p><h3 className="mt-2 text-2xl font-bold">{selectedStudent.full_name}</h3><p className="mt-1 text-sm text-slate-500">Current status: {selectedStudent.status}</p></div><button type="button" onClick={() => setSelectedStudent(null)} className="rounded-full bg-slate-100 px-3 py-1.5 text-sm font-bold">×</button></div>
+            <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#9B2C31]">Manual Correction</p><h3 className="mt-2 text-2xl font-bold">{selectedStudent.full_name}</h3><p className="mt-1 text-sm text-slate-500">Current status: {selectedStudent.status}</p></div><button type="button" onClick={() => setSelectedStudent(null)} className="rounded-full bg-slate-100 px-3 py-1.5 text-sm font-bold">×</button></div>
             <div className="mt-6 space-y-4">
-              <label className="block"><span className="text-xs font-bold uppercase tracking-wide text-slate-500">New status</span><select value={correctionStatus} onChange={(event) => setCorrectionStatus(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-[#168aad]"><option value="present">Present</option><option value="absent">Absent</option></select></label>
-              <div className="rounded-xl border border-cyan-100 bg-cyan-50 p-4">
-                <p className="text-xs font-bold uppercase tracking-wide text-[#168aad]">Correction by</p>
+              <label className="block"><span className="text-xs font-bold uppercase tracking-wide text-slate-500">New status</span><select value={correctionStatus} onChange={(event) => setCorrectionStatus(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-[#9B2C31]"><option value="present">Present</option><option value="absent">Absent</option></select></label>
+              <div className="rounded-xl border border-red-100 bg-red-50 p-4">
+                <p className="text-xs font-bold uppercase tracking-wide text-[#9B2C31]">Correction by</p>
                 <p className="mt-1 text-sm font-black text-slate-900">{user?.full_name}</p>
                 <p className="mt-1 text-xs text-slate-500">The authenticated Teacher account is recorded automatically.</p>
               </div>
-              <label className="block"><span className="text-xs font-bold uppercase tracking-wide text-slate-500">Reason</span><textarea required minLength={5} maxLength={300} rows={4} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Explain why this correction is required..." className="mt-2 w-full resize-none rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-[#168aad]" /></label>
+              <label className="block"><span className="text-xs font-bold uppercase tracking-wide text-slate-500">Reason</span><textarea required minLength={5} maxLength={300} rows={4} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Explain why this correction is required..." className="mt-2 w-full resize-none rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-[#9B2C31]" /></label>
             </div>
-            <div className="mt-7 flex justify-end gap-3"><button type="button" onClick={() => setSelectedStudent(null)} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold">Cancel</button><button type="submit" disabled={saving} className="rounded-xl bg-[#173f5f] px-5 py-3 text-sm font-bold text-white disabled:opacity-60">{saving ? "Saving..." : "Save correction"}</button></div>
+            <div className="mt-7 flex justify-end gap-3"><button type="button" onClick={() => setSelectedStudent(null)} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold">Cancel</button><button type="submit" disabled={saving} className="rounded-xl bg-[#80161B] px-5 py-3 text-sm font-bold text-white disabled:opacity-60">{saving ? "Saving..." : "Save correction"}</button></div>
           </form>
         </div>
       ) : null}
@@ -258,7 +258,7 @@ export default function SessionReportPage() {
 }
 
 function SummaryCard({ label, value, accent = "slate" }) {
-  const styles = { slate: "text-slate-900", emerald: "text-emerald-700", red: "text-red-700", amber: "text-amber-700", cyan: "text-[#168aad]" };
+  const styles = { slate: "text-slate-900", emerald: "text-emerald-700", red: "text-red-700", amber: "text-amber-700", cyan: "text-[#9B2C31]" };
   return <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><p className="text-sm font-medium text-slate-500">{label}</p><p className={`mt-3 text-3xl font-black ${styles[accent]}`}>{value}</p></article>;
 }
 

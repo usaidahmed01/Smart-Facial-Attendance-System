@@ -82,21 +82,21 @@ export default function AttendanceReportsPage() {
       <header className="border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-4 px-5 py-5 md:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">Attendance Intelligence</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">Attendance Intelligence</p>
             <h1 className="mt-1 text-2xl font-bold">Reports & Corrections</h1>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href="/" className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700">Overview</Link>
-            <Link href="/attendance-sessions" className="rounded-xl bg-[#173f5f] px-4 py-2.5 text-sm font-bold text-white">Attendance Sessions</Link>
+            <Link href="/attendance-sessions" className="rounded-xl bg-[#80161B] px-4 py-2.5 text-sm font-bold text-white">Attendance Sessions</Link>
           </div>
         </div>
       </header>
 
       <div className="mx-auto max-w-[1600px] p-5 md:p-8">
-        <section className="overflow-hidden rounded-[30px] bg-[#173f5f] p-7 text-white shadow-xl shadow-slate-300/60 md:p-10">
+        <section className="overflow-hidden rounded-[30px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/60 md:p-10">
           <div className="grid gap-8 xl:grid-cols-[1fr_0.65fr] xl:items-end">
             <div>
-              <span className="rounded-full bg-cyan-300/15 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-cyan-100 ring-1 ring-cyan-200/20">Step 10</span>
+              <span className="rounded-full bg-white/15 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-red-100 ring-1 ring-red-200/20">Step 10</span>
               <h2 className="mt-5 max-w-3xl text-3xl font-bold leading-tight md:text-5xl">Turn every verified session into an auditable attendance report.</h2>
               <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-200 md:text-base">Review present and absent students, export CSV files, and record every manual correction with an operator and reason.</p>
             </div>
@@ -112,7 +112,7 @@ export default function AttendanceReportsPage() {
         <section className="mt-7 rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm md:p-7">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">Report Filters</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">Report Filters</p>
               <h3 className="mt-2 text-xl font-bold">Find a course session</h3>
             </div>
             <button type="button" onClick={resetFilters} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">Reset filters</button>
@@ -121,21 +121,21 @@ export default function AttendanceReportsPage() {
           <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-7">
             <label className="xl:col-span-2">
               <span className="text-xs font-bold uppercase tracking-wide text-slate-500">Search</span>
-              <input value={filters.search} onChange={(event) => updateFilter("search", event.target.value)} placeholder="Course, code, section..." className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#168aad]" />
+              <input value={filters.search} onChange={(event) => updateFilter("search", event.target.value)} placeholder="Course, code, section..." className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#9B2C31]" />
             </label>
             <FilterSelect label="Status" value={filters.status} onChange={(value) => updateFilter("status", value)} options={[{ value: "", label: "All" }, { value: "active", label: "Active" }, { value: "closed", label: "Closed" }]} />
             <label>
               <span className="text-xs font-bold uppercase tracking-wide text-slate-500">Program</span>
-              <input value={filters.programCode} onChange={(event) => updateFilter("programCode", event.target.value.toUpperCase())} placeholder="BSCS" className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#168aad]" />
+              <input value={filters.programCode} onChange={(event) => updateFilter("programCode", event.target.value.toUpperCase())} placeholder="BSCS" className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#9B2C31]" />
             </label>
             <FilterSelect label="Semester" value={filters.semesterNumber} onChange={(value) => updateFilter("semesterNumber", value)} options={[{ value: "", label: "All" }, ...Array.from({ length: 8 }, (_, index) => ({ value: String(index + 1), label: `Semester ${index + 1}` }))]} />
             <label>
               <span className="text-xs font-bold uppercase tracking-wide text-slate-500">From</span>
-              <input type="date" value={filters.dateFrom} onChange={(event) => updateFilter("dateFrom", event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#168aad]" />
+              <input type="date" value={filters.dateFrom} onChange={(event) => updateFilter("dateFrom", event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#9B2C31]" />
             </label>
             <label>
               <span className="text-xs font-bold uppercase tracking-wide text-slate-500">To</span>
-              <input type="date" value={filters.dateTo} onChange={(event) => updateFilter("dateTo", event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#168aad]" />
+              <input type="date" value={filters.dateTo} onChange={(event) => updateFilter("dateTo", event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none focus:border-[#9B2C31]" />
             </label>
           </div>
         </section>
@@ -143,7 +143,7 @@ export default function AttendanceReportsPage() {
         <section className="mt-7 overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-5 py-5 md:px-7">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">Session Reports</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">Session Reports</p>
               <h3 className="mt-1 text-xl font-bold">{data.total || 0} matching sessions</h3>
             </div>
             <FilterSelect compact label="Rows" value={filters.pageSize} onChange={(value) => updateFilter("pageSize", value)} options={[{ value: "10", label: "10" }, { value: "20", label: "20" }, { value: "50", label: "50" }]} />
@@ -168,7 +168,7 @@ export default function AttendanceReportsPage() {
             <p className="text-sm text-slate-500">Page {data.page || 1} of {data.total_pages || 1}</p>
             <div className="flex gap-2">
               <button type="button" disabled={(data.page || 1) <= 1} onClick={() => setPage((value) => Math.max(value - 1, 1))} className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40">Previous</button>
-              <button type="button" disabled={(data.page || 1) >= (data.total_pages || 1)} onClick={() => setPage((value) => value + 1)} className="rounded-xl bg-[#173f5f] px-4 py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">Next</button>
+              <button type="button" disabled={(data.page || 1) >= (data.total_pages || 1)} onClick={() => setPage((value) => value + 1)} className="rounded-xl bg-[#80161B] px-4 py-2.5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-40">Next</button>
             </div>
           </div>
         </section>
@@ -183,7 +183,7 @@ function ReportRow({ item }) {
     <article className="grid gap-5 px-5 py-6 transition hover:bg-slate-50/70 md:px-7 xl:grid-cols-[1fr_auto] xl:items-center">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-lg bg-cyan-50 px-2.5 py-1 text-xs font-bold text-[#168aad]">{item.course.code}</span>
+          <span className="rounded-lg bg-red-50 px-2.5 py-1 text-xs font-bold text-[#9B2C31]">{item.course.code}</span>
           <StatusBadge status={item.status} />
           <span className="text-xs font-semibold text-slate-400">{formatDate(item.session_date)}</span>
         </div>
@@ -198,7 +198,7 @@ function ReportRow({ item }) {
       </div>
       <div className="flex flex-wrap gap-2 xl:justify-end">
         {summary.manual_corrections > 0 ? <span className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-bold text-amber-700">{summary.manual_corrections} manual</span> : null}
-        <Link href={`/reports/${item.id}`} className="rounded-xl bg-[#173f5f] px-5 py-3 text-sm font-bold text-white">Open report</Link>
+        <Link href={`/reports/${item.id}`} className="rounded-xl bg-[#80161B] px-5 py-3 text-sm font-bold text-white">Open report</Link>
       </div>
     </article>
   );
@@ -208,7 +208,7 @@ function FilterSelect({ label, value, onChange, options, compact = false }) {
   return (
     <label>
       <span className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</span>
-      <select value={value} onChange={(event) => onChange(event.target.value)} className={`mt-2 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-[#168aad] ${compact ? "px-3 py-2.5" : "w-full px-4 py-3"}`}>
+      <select value={value} onChange={(event) => onChange(event.target.value)} className={`mt-2 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-[#9B2C31] ${compact ? "px-3 py-2.5" : "w-full px-4 py-3"}`}>
         {options.map((option) => <option key={option.value || "all"} value={option.value}>{option.label}</option>)}
       </select>
     </label>

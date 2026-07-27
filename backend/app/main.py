@@ -36,11 +36,15 @@ from app.attendance_analytics import router as attendance_analytics_router
 from app.auth import router as auth_router
 from app.recognition_calibration import router as recognition_calibration_router
 from app.system_management import router as system_management_router
+from app.diagnostics import router as diagnostics_router
+
 
 
 
 
 from app.auth_security import enforce_authentication
+from app.error_handling import request_context_middleware
+
 
 
 
@@ -57,6 +61,7 @@ app = FastAPI(
 )
 
 app.middleware("http")(enforce_authentication)
+app.middleware("http")(request_context_middleware)
 
 app.add_middleware(
     CORSMiddleware,
@@ -80,6 +85,7 @@ app.include_router(attendance_analytics_router)
 app.include_router(auth_router)
 app.include_router(recognition_calibration_router)
 app.include_router(system_management_router)
+app.include_router(diagnostics_router)
 
 
 

@@ -152,7 +152,13 @@ class SEModule(Module):
 
 
 class DepthWiseSE(DepthWise):
-    def __init__(self, *args, se_reduction=8, **kwargs):
+    def __init__(self, *args, se_reduction=4, **kwargs):
+        """Create the SE block expected by the official V1SE checkpoint.
+
+        The supplied 4_0_0_80x80_MiniFASNetV1SE.pth checkpoint uses a
+        reduction ratio of 4. For example, a 64-channel layer has 16 SE
+        channels and a 128-channel layer has 32 SE channels.
+        """
         super().__init__(*args, **kwargs)
         third_out = args[2][1]
         self.se_module = SEModule(third_out, se_reduction)
@@ -262,9 +268,24 @@ class MiniFASNet(Module):
 
         residual_class = ResidualSE if use_se else Residual
         self.conv_3 = residual_class(
-            [(keep[4], keep[5]), (keep[7], keep[8]), (keep[10], keep[11]), (keep[13], keep[14])],
-            [(keep[5], keep[6]), (keep[8], keep[9]), (keep[11], keep[12]), (keep[14], keep[15])],
-            [(keep[6], keep[7]), (keep[9], keep[10]), (keep[12], keep[13]), (keep[15], keep[16])],
+            [
+                (keep[4], keep[5]),
+                (keep[7], keep[8]),
+                (keep[10], keep[11]),
+                (keep[13], keep[14]),
+            ],
+            [
+                (keep[5], keep[6]),
+                (keep[8], keep[9]),
+                (keep[11], keep[12]),
+                (keep[14], keep[15]),
+            ],
+            [
+                (keep[6], keep[7]),
+                (keep[9], keep[10]),
+                (keep[12], keep[13]),
+                (keep[15], keep[16]),
+            ],
             4,
             keep[4],
         )
@@ -275,9 +296,30 @@ class MiniFASNet(Module):
             groups=keep[19],
         )
         self.conv_4 = residual_class(
-            [(keep[19], keep[20]), (keep[22], keep[23]), (keep[25], keep[26]), (keep[28], keep[29]), (keep[31], keep[32]), (keep[34], keep[35])],
-            [(keep[20], keep[21]), (keep[23], keep[24]), (keep[26], keep[27]), (keep[29], keep[30]), (keep[32], keep[33]), (keep[35], keep[36])],
-            [(keep[21], keep[22]), (keep[24], keep[25]), (keep[27], keep[28]), (keep[30], keep[31]), (keep[33], keep[34]), (keep[36], keep[37])],
+            [
+                (keep[19], keep[20]),
+                (keep[22], keep[23]),
+                (keep[25], keep[26]),
+                (keep[28], keep[29]),
+                (keep[31], keep[32]),
+                (keep[34], keep[35]),
+            ],
+            [
+                (keep[20], keep[21]),
+                (keep[23], keep[24]),
+                (keep[26], keep[27]),
+                (keep[29], keep[30]),
+                (keep[32], keep[33]),
+                (keep[35], keep[36]),
+            ],
+            [
+                (keep[21], keep[22]),
+                (keep[24], keep[25]),
+                (keep[27], keep[28]),
+                (keep[30], keep[31]),
+                (keep[33], keep[34]),
+                (keep[36], keep[37]),
+            ],
             6,
             keep[19],
         )
@@ -288,9 +330,18 @@ class MiniFASNet(Module):
             groups=keep[40],
         )
         self.conv_5 = residual_class(
-            [(keep[40], keep[41]), (keep[43], keep[44])],
-            [(keep[41], keep[42]), (keep[44], keep[45])],
-            [(keep[42], keep[43]), (keep[45], keep[46])],
+            [
+                (keep[40], keep[41]),
+                (keep[43], keep[44]),
+            ],
+            [
+                (keep[41], keep[42]),
+                (keep[44], keep[45]),
+            ],
+            [
+                (keep[42], keep[43]),
+                (keep[45], keep[46]),
+            ],
             2,
             keep[40],
         )
@@ -327,7 +378,10 @@ class MiniFASNet(Module):
 
 
 def MiniFASNetV2(conv6_kernel=(5, 5)):
-    return MiniFASNet(KEEP["1.8M_"], conv6_kernel=conv6_kernel)
+    return MiniFASNet(
+        KEEP["1.8M_"],
+        conv6_kernel=conv6_kernel,
+    )
 
 
 def MiniFASNetV1SE(conv6_kernel=(5, 5)):

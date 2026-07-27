@@ -255,7 +255,6 @@ def list_reports(
     statement = (
         select(
             AttendanceSession,
-    AppUser,
             Course,
             Section,
             Program,

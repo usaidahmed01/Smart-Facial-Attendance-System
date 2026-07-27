@@ -26,7 +26,7 @@ const statusMeta = {
   },
   on_track: {
     label: "On Track",
-    className: "bg-cyan-100 text-cyan-700 ring-cyan-200",
+    className: "bg-red-100 text-cyan-700 ring-red-200",
   },
   warning: {
     label: "Warning",
@@ -284,7 +284,7 @@ export default function AttendanceAnalyticsPage() {
       <header className="border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-4 px-5 py-5 md:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
               Attendance Intelligence
             </p>
             <h1 className="mt-1 text-2xl font-bold">Analytics & Shortage Alerts</h1>
@@ -305,7 +305,7 @@ export default function AttendanceAnalyticsPage() {
             </Link>
             <Link
               href="/attendance-sessions"
-              className="rounded-xl bg-[#173f5f] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#12334d]"
+              className="rounded-xl bg-[#80161B] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#5A0F13]"
             >
               Attendance Sessions
             </Link>
@@ -314,10 +314,10 @@ export default function AttendanceAnalyticsPage() {
       </header>
 
       <div className="mx-auto max-w-[1600px] px-5 py-7 md:px-8">
-        <section className="overflow-hidden rounded-[28px] bg-[#173f5f] p-7 text-white shadow-xl shadow-slate-300/50 md:p-9">
+        <section className="overflow-hidden rounded-[28px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/50 md:p-9">
           <div className="grid gap-8 xl:grid-cols-[1.25fr_0.75fr] xl:items-end">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-200">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-red-100">
                 Closed-session analytics
               </p>
               <h2 className="mt-3 max-w-4xl text-3xl font-bold leading-tight md:text-4xl">
@@ -331,7 +331,7 @@ export default function AttendanceAnalyticsPage() {
             </div>
 
             <div className="rounded-2xl bg-white/10 p-5 ring-1 ring-white/15">
-              <label className="text-xs font-semibold uppercase tracking-[0.15em] text-cyan-100">
+              <label className="text-xs font-semibold uppercase tracking-[0.15em] text-red-100">
                 Required attendance
               </label>
               <div className="mt-3 flex items-center gap-3">
@@ -341,9 +341,9 @@ export default function AttendanceAnalyticsPage() {
                   max="99"
                   value={filters.threshold}
                   onChange={(event) => updateFilter("threshold", event.target.value)}
-                  className="min-w-0 flex-1 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-2xl font-bold text-white outline-none placeholder:text-white/50 focus:border-cyan-200"
+                  className="min-w-0 flex-1 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-2xl font-bold text-white outline-none placeholder:text-white/50 focus:border-red-200"
                 />
-                <span className="text-2xl font-bold text-cyan-200">%</span>
+                <span className="text-2xl font-bold text-red-100">%</span>
               </div>
               <p className="mt-3 text-xs leading-5 text-slate-300">
                 Students below this percentage appear in the shortage list.
@@ -446,7 +446,7 @@ export default function AttendanceAnalyticsPage() {
 
               <a
                 href={shortageExportUrl}
-                className="rounded-xl bg-[#173f5f] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#12334d]"
+                className="rounded-xl bg-[#80161B] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#5A0F13]"
               >
                 Export shortage CSV
               </a>
@@ -496,7 +496,7 @@ export default function AttendanceAnalyticsPage() {
           <article className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm md:p-7">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
                   Attendance Trend
                 </p>
                 <h3 className="mt-2 text-xl font-bold">
@@ -523,7 +523,7 @@ export default function AttendanceAnalyticsPage() {
                       </span>
                       <div className="flex h-48 w-full items-end rounded-xl bg-slate-100 p-1.5">
                         <div
-                          className="w-full rounded-lg bg-[#168aad] transition-all"
+                          className="w-full rounded-lg bg-[#9B2C31] transition-all"
                           style={{
                             height: `${Math.max(item.attendance_rate, 4)}%`,
                           }}
@@ -542,7 +542,7 @@ export default function AttendanceAnalyticsPage() {
           </article>
 
           <article className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm md:p-7">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
               Student Risk
             </p>
             <h3 className="mt-2 text-xl font-bold">Risk distribution</h3>
@@ -556,7 +556,7 @@ export default function AttendanceAnalyticsPage() {
               <RiskRow
                 label="On Track"
                 value={risk.on_track || 0}
-                className="bg-cyan-50 text-cyan-700 ring-cyan-200"
+                className="bg-red-50 text-cyan-700 ring-red-200"
               />
               <RiskRow
                 label="Warning"
@@ -580,7 +580,7 @@ export default function AttendanceAnalyticsPage() {
         <section className="mt-6 rounded-[24px] border border-slate-200 bg-white shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-5 md:px-7">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
                 Course Performance
               </p>
               <h3 className="mt-1 text-xl font-bold">
@@ -636,7 +636,7 @@ export default function AttendanceAnalyticsPage() {
                           </div>
                           <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
                             <div
-                              className="h-full rounded-full bg-[#168aad]"
+                              className="h-full rounded-full bg-[#9B2C31]"
                               style={{ width: `${course.attendance_rate}%` }}
                             />
                           </div>
@@ -666,7 +666,7 @@ export default function AttendanceAnalyticsPage() {
           <div className="border-b border-slate-100 px-5 py-5 md:px-7">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
                   Student Shortage Watch
                 </p>
                 <h3 className="mt-1 text-xl font-bold">
@@ -680,14 +680,14 @@ export default function AttendanceAnalyticsPage() {
                   value={filters.search}
                   onChange={(event) => updateFilter("search", event.target.value)}
                   placeholder="Search name or seat number"
-                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-[#168aad]"
+                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-[#9B2C31]"
                 />
                 <select
                   value={filters.studentStatus}
                   onChange={(event) =>
                     updateFilter("studentStatus", event.target.value)
                   }
-                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-[#168aad]"
+                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-[#9B2C31]"
                 >
                   <option value="shortage">All shortage students</option>
                   <option value="critical">Critical only</option>
@@ -699,7 +699,7 @@ export default function AttendanceAnalyticsPage() {
                 <select
                   value={filters.pageSize}
                   onChange={(event) => updateFilter("pageSize", event.target.value)}
-                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-[#168aad]"
+                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-[#9B2C31]"
                 >
                   <option value="10">10 rows</option>
                   <option value="20">20 rows</option>
@@ -824,7 +824,7 @@ export default function AttendanceAnalyticsPage() {
 
         <section className="mt-6 grid gap-5 lg:grid-cols-2">
           <article className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
               Program Comparison
             </p>
             <h3 className="mt-2 text-xl font-bold">Attendance by program</h3>
@@ -843,7 +843,7 @@ export default function AttendanceAnalyticsPage() {
                     </div>
                     <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100">
                       <div
-                        className="h-full rounded-full bg-[#173f5f]"
+                        className="h-full rounded-full bg-[#80161B]"
                         style={{ width: `${program.attendance_rate}%` }}
                       />
                     </div>
@@ -856,7 +856,7 @@ export default function AttendanceAnalyticsPage() {
           </article>
 
           <article className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
               Recent Sessions
             </p>
             <h3 className="mt-2 text-xl font-bold">Latest finalized activity</h3>
@@ -867,7 +867,7 @@ export default function AttendanceAnalyticsPage() {
                   <Link
                     key={session.id}
                     href={`/reports/${session.id}`}
-                    className="flex items-center justify-between gap-4 rounded-2xl border border-slate-100 p-4 transition hover:border-cyan-200 hover:bg-cyan-50/40"
+                    className="flex items-center justify-between gap-4 rounded-2xl border border-slate-100 p-4 transition hover:border-red-200 hover:bg-red-50/40"
                   >
                     <div>
                       <p className="font-bold text-slate-900">
@@ -878,7 +878,7 @@ export default function AttendanceAnalyticsPage() {
                         {session.absent} absent
                       </p>
                     </div>
-                    <span className="text-lg font-bold text-[#168aad]">
+                    <span className="text-lg font-bold text-[#9B2C31]">
                       {session.attendance_rate}%
                     </span>
                   </Link>
@@ -905,8 +905,8 @@ export default function AttendanceAnalyticsPage() {
         }
 
         .field-control:focus {
-          border-color: #168aad;
-          box-shadow: 0 0 0 3px rgb(22 138 173 / 0.12);
+          border-color: #9B2C31;
+          box-shadow: 0 0 0 3px rgb(128 22 27 / 0.12);
         }
       `}</style>
     </main>

@@ -158,7 +158,7 @@ export default function UsersPage() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex min-h-20 max-w-[1500px] items-center justify-between gap-4 px-5 md:px-8">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#168aad]">
+            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
               Teacher Access
             </p>
             <h1 className="mt-1 text-xl font-black">
@@ -178,8 +178,8 @@ export default function UsersPage() {
       </header>
 
       <div className="mx-auto max-w-[1500px] p-5 md:p-8">
-        <section className="rounded-[28px] bg-[#173f5f] p-7 text-white shadow-xl shadow-slate-300/50 md:p-9">
-          <p className="text-xs font-black uppercase tracking-[0.2em] text-cyan-200">
+        <section className="rounded-[28px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/50 md:p-9">
+          <p className="text-xs font-black uppercase tracking-[0.2em] text-red-100">
             Simple Two-Role Access
           </p>
           <h2 className="mt-4 max-w-4xl text-3xl font-black md:text-5xl">
@@ -200,7 +200,7 @@ export default function UsersPage() {
 
         <section className="mt-6 grid gap-6 xl:grid-cols-[0.75fr_1.25fr]">
           <article className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-7">
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#168aad]">
+            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
               New Account
             </p>
             <h3 className="mt-2 text-2xl font-black">
@@ -277,7 +277,7 @@ export default function UsersPage() {
               <button
                 type="submit"
                 disabled={creating}
-                className="w-full rounded-xl bg-[#173f5f] px-5 py-3 text-sm font-black text-white disabled:opacity-60"
+                className="w-full rounded-xl bg-[#80161B] px-5 py-3 text-sm font-black text-white disabled:opacity-60"
               >
                 {creating ? "Creating Account…" : "Create Account"}
               </button>
@@ -286,7 +286,7 @@ export default function UsersPage() {
 
           <article className="overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm">
             <div className="border-b border-slate-200 px-6 py-5">
-              <p className="text-xs font-black uppercase tracking-[0.18em] text-[#168aad]">
+              <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
                 Existing Accounts
               </p>
               <h3 className="mt-1 text-2xl font-black">
@@ -401,8 +401,8 @@ export default function UsersPage() {
         }
 
         :global(.account-input:focus) {
-          border-color: #168aad;
-          box-shadow: 0 0 0 4px rgba(22, 138, 173, 0.12);
+          border-color: #9B2C31;
+          box-shadow: 0 0 0 4px rgba(128, 22, 27, 0.12);
         }
       `}</style>
     </main>
@@ -432,8 +432,8 @@ function RoleBadge({ role }) {
     <span
       className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wide ${
         role === "teacher"
-          ? "bg-[#173f5f] text-white"
-          : "bg-cyan-100 text-[#176b87]"
+          ? "bg-[#80161B] text-white"
+          : "bg-red-100 text-[#80161B]"
       }`}
     >
       {role}

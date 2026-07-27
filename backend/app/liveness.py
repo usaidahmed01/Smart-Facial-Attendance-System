@@ -1,5 +1,6 @@
 """Passive anti-spoofing and active liveness verification for SmartFace."""
 
+
 from __future__ import annotations
 
 import re
@@ -31,7 +32,12 @@ PASSIVE_MODEL_PATHS = [
     MODEL_ROOT / "4_0_0_80x80_MiniFASNetV1SE.pth",
 ]
 
-PASSIVE_REAL_THRESHOLD = 0.65
+# The official Silent-Face-Anti-Spoofing demo fuses the two model
+# predictions and treats class index 1 as the live-face class. SmartFace keeps
+# this value for reporting, but does not add an extra 0.65 hard gate because
+# that caused genuine webcam faces to be rejected even when the ensemble's
+# winning class was 'real'.
+PASSIVE_REAL_THRESHOLD = 0.0
 BLINK_CLOSED_THRESHOLD = 0.45
 EYES_OPEN_THRESHOLD = 0.20
 SMILE_THRESHOLD = 0.50
@@ -212,25 +218,35 @@ def run_passive_anti_spoofing(
             }
         )
 
-    averaged = prediction / len(get_passive_models())
+    loaded_models = get_passive_models()
+    averaged = prediction / len(loaded_models)
     label = int(np.argmax(averaged))
     real_score = float(averaged[0][1])
     fake_score = float(max(averaged[0][0], averaged[0][2]))
-    passed = label == 1 and real_score >= PASSIVE_REAL_THRESHOLD
+
+    # Class index 1 is the live-face class used by the supplied MiniFASNet
+    # checkpoints. The official ensemble decision is based on the winning
+    # fused class rather than an additional fixed 0.65 confidence gate.
+    passed = label == 1
 
     return {
         "status": "real" if passed else "fake",
         "passed": passed,
         "real_score": round(real_score, 4),
         "fake_score": round(fake_score, 4),
-        "threshold": PASSIVE_REAL_THRESHOLD,
+        "threshold": None,
+        "decision_rule": "ensemble_argmax_class_1_is_real",
         "predicted_label": label,
         "processing_ms": round((time.perf_counter() - started_at) * 1000, 1),
         "models": model_details,
         "message": (
             "Passive anti-spoofing accepted a live camera face."
             if passed
-            else "Passive anti-spoofing detected a possible photo or screen presentation."
+            else (
+                "Passive anti-spoofing classified this frame as a possible "
+                "photo or screen presentation. Keep the full face visible, "
+                "look toward the camera and improve the lighting."
+            )
         ),
     }
 

@@ -1,8 +1,3 @@
-"""
-This module accepts webcam snapshots from the frontend, validates image
-quality, stores aligned face samples, and updates the student's face status.
-"""
-
 from __future__ import annotations
 
 import shutil
@@ -18,6 +13,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.model_paths import INSIGHTFACE_ROOT, MODEL_DIRECTORY
 from app.models import FaceProfile, FaceSample, Program, Section, Semester, Student
 
 
@@ -25,19 +21,11 @@ router = APIRouter(prefix="/api/face-enrollment", tags=["Face Enrollment"])
 
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
 FACE_STORAGE_ROOT = BACKEND_ROOT / "storage" / "faces"
-INSIGHTFACE_ROOT = Path(r"D:\buffalo_m")
-
-MODEL_DIRECTORY = (
-    INSIGHTFACE_ROOT
-    / "models"
-    / "buffalo_m"
-)
 
 REQUIRED_SAMPLES = 8
 MAX_SAMPLES = 12
 MAX_UPLOAD_BYTES = 6 * 1024 * 1024
 
-# Initial project defaults. These will be calibrated using the university dataset.
 MIN_DETECTION_SCORE = 0.65
 MIN_FACE_SIZE = 150
 MIN_BLUR_SCORE = 75.0

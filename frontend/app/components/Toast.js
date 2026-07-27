@@ -22,8 +22,8 @@ const styles = {
     title: "Please review",
   },
   info: {
-    wrapper: "border-cyan-200 bg-cyan-50 text-cyan-900",
-    icon: "bg-cyan-100 text-cyan-700",
+    wrapper: "border-red-200 bg-red-50 text-cyan-900",
+    icon: "bg-red-100 text-cyan-700",
     symbol: "i",
     title: "Information",
   },

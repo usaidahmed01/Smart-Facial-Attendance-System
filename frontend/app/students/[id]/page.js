@@ -220,7 +220,7 @@ export default function StudentCoursePage() {
           </p>
           <Link
             href="/students"
-            className="mt-4 inline-flex text-sm font-bold text-[#168aad]"
+            className="mt-4 inline-flex text-sm font-bold text-[#9B2C31]"
           >
             Back to Students
           </Link>
@@ -236,7 +236,7 @@ export default function StudentCoursePage() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex min-h-20 max-w-[1500px] items-center justify-between gap-4 px-5 md:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
               SmartFace Administration
             </p>
             <h1 className="mt-1 text-xl font-bold">
@@ -247,13 +247,13 @@ export default function StudentCoursePage() {
           <div className="flex gap-3">
             <Link
               href="/students"
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-[#168aad] hover:text-[#168aad]"
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-[#9B2C31] hover:text-[#9B2C31]"
             >
               Students
             </Link>
             <Link
               href="/"
-              className="rounded-xl bg-[#173f5f] px-4 py-2.5 text-sm font-semibold text-white"
+              className="rounded-xl bg-[#80161B] px-4 py-2.5 text-sm font-semibold text-white"
             >
               Overview
             </Link>
@@ -262,8 +262,8 @@ export default function StudentCoursePage() {
       </header>
 
       <div className="mx-auto max-w-[1500px] p-5 md:p-8">
-        <section className="overflow-hidden rounded-[28px] bg-[#173f5f] p-7 text-white shadow-xl shadow-slate-300/60 md:p-10">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cyan-200">
+        <section className="overflow-hidden rounded-[28px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/60 md:p-10">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-red-100">
             Student Academic Profile
           </p>
 
@@ -304,7 +304,7 @@ export default function StudentCoursePage() {
           <section className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
                   Standard Curriculum
                 </p>
                 <h3 className="mt-2 text-2xl font-bold">
@@ -320,7 +320,7 @@ export default function StudentCoursePage() {
                 type="button"
                 onClick={assignStandardCurriculum}
                 disabled={isAssigningStandard}
-                className="rounded-xl bg-[#173f5f] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#12334d] disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-xl bg-[#80161B] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#5A0F13] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isAssigningStandard
                   ? "Assigning..."
@@ -339,7 +339,7 @@ export default function StudentCoursePage() {
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <span className="rounded-lg bg-[#173f5f] px-3 py-1.5 text-xs font-bold text-white">
+                    <span className="rounded-lg bg-[#80161B] px-3 py-1.5 text-xs font-bold text-white">
                       {course.code}
                     </span>
                     <span
@@ -365,7 +365,7 @@ export default function StudentCoursePage() {
           </section>
 
           <section className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
               Flexible Enrollment
             </p>
             <h3 className="mt-2 text-2xl font-bold">
@@ -387,7 +387,7 @@ export default function StudentCoursePage() {
                     setSelectedCourseId(event.target.value)
                   }
                   disabled={availableAdditionalCourses.length === 0}
-                  className="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium outline-none transition focus:border-[#168aad] focus:ring-4 focus:ring-cyan-100 disabled:bg-slate-100"
+                  className="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium outline-none transition focus:border-[#9B2C31] focus:ring-4 focus:ring-red-100 disabled:bg-slate-100"
                 >
                   {availableAdditionalCourses.length === 0 ? (
                     <option value="">
@@ -415,7 +415,7 @@ export default function StudentCoursePage() {
               <button
                 type="submit"
                 disabled={isAddingCourse || !selectedCourseId}
-                className="mt-4 h-12 w-full rounded-xl bg-[#173f5f] text-sm font-bold text-white transition hover:bg-[#12334d] disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-4 h-12 w-full rounded-xl bg-[#80161B] text-sm font-bold text-white transition hover:bg-[#5A0F13] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isAddingCourse ? "Adding Course..." : "Add Course"}
               </button>
@@ -437,7 +437,7 @@ export default function StudentCoursePage() {
         <section className="mt-7 rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
                 Current Enrollments
               </p>
               <h3 className="mt-2 text-2xl font-bold">Assigned courses</h3>
@@ -454,7 +454,7 @@ export default function StudentCoursePage() {
                 className="rounded-2xl border border-slate-200 bg-slate-50 p-5"
               >
                 <div className="flex items-start justify-between gap-4">
-                  <span className="rounded-lg bg-[#173f5f] px-3 py-1.5 text-xs font-bold text-white">
+                  <span className="rounded-lg bg-[#80161B] px-3 py-1.5 text-xs font-bold text-white">
                     {enrollment.code}
                   </span>
                   <span

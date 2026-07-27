@@ -502,7 +502,7 @@ export default function LivenessPage() {
   const appearance = useMemo(() => {
     const map = {
       idle: ["Ready", "border-slate-200 bg-slate-50", "bg-slate-200 text-slate-700"],
-      identity: ["Confirming Identity", "border-cyan-200 bg-cyan-50", "bg-cyan-100 text-cyan-700"],
+      identity: ["Confirming Identity", "border-red-200 bg-red-50", "bg-red-100 text-cyan-700"],
       challenge: ["Active Challenge", "border-indigo-200 bg-indigo-50", "bg-indigo-100 text-indigo-700"],
       passive: ["Passive Check", "border-amber-200 bg-amber-50", "bg-amber-100 text-amber-700"],
       verified: ["Liveness Verified", "border-emerald-200 bg-emerald-50", "bg-emerald-100 text-emerald-700"],
@@ -528,7 +528,7 @@ export default function LivenessPage() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex min-h-20 max-w-[1500px] items-center justify-between gap-4 px-5 md:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
               SmartFace Administration
             </p>
             <h1 className="mt-1 text-xl font-bold">Liveness Verification Lab</h1>
@@ -536,13 +536,13 @@ export default function LivenessPage() {
           <div className="flex gap-3">
             <Link
               href="/recognition"
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-[#168aad] hover:text-[#168aad]"
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-[#9B2C31] hover:text-[#9B2C31]"
             >
               Recognition Lab
             </Link>
             <Link
               href="/"
-              className="rounded-xl bg-[#173f5f] px-4 py-2.5 text-sm font-semibold text-white"
+              className="rounded-xl bg-[#80161B] px-4 py-2.5 text-sm font-semibold text-white"
             >
               Overview
             </Link>
@@ -551,8 +551,8 @@ export default function LivenessPage() {
       </header>
 
       <div className="mx-auto max-w-[1500px] p-5 md:p-8">
-        <section className="overflow-hidden rounded-[28px] bg-[#173f5f] p-7 text-white shadow-xl shadow-slate-300/60 md:p-10">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cyan-200">
+        <section className="overflow-hidden rounded-[28px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/60 md:p-10">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-red-100">
             Identity + Active + Passive Verification
           </p>
           <h2 className="mt-4 max-w-4xl text-3xl font-bold leading-tight md:text-5xl">
@@ -591,7 +591,7 @@ export default function LivenessPage() {
         ) : null}
 
         <section className="mt-7 rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
             Verification Rules
           </p>
           <div className="mt-5 grid gap-4 md:grid-cols-3">
@@ -605,13 +605,13 @@ export default function LivenessPage() {
           <section className="overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-6 py-5">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
                   Camera Workspace
                 </p>
                 <h3 className="mt-2 text-xl font-bold">Live verification camera</h3>
               </div>
               <div className="flex gap-2">
-                <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${isCameraRunning ? "bg-cyan-100 text-cyan-700" : "bg-slate-100 text-slate-600"}`}>
+                <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${isCameraRunning ? "bg-red-100 text-cyan-700" : "bg-slate-100 text-slate-600"}`}>
                   {isCameraRunning ? "Camera Active" : "Camera Off"}
                 </span>
                 {isAnalyzing ? (
@@ -649,7 +649,7 @@ export default function LivenessPage() {
               <button
                 type="button"
                 onClick={startCamera}
-                className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-[#168aad] hover:text-[#168aad]"
+                className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-[#9B2C31] hover:text-[#9B2C31]"
               >
                 {isCameraRunning ? "Restart Camera" : "Start Camera"}
               </button>
@@ -658,7 +658,7 @@ export default function LivenessPage() {
                   type="button"
                   onClick={startVerification}
                   disabled={!isCameraRunning || !status.ready || !recognitionStatus.ready}
-                  className="rounded-xl bg-[#173f5f] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#12334d] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl bg-[#80161B] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#5A0F13] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {stage === "verified" || stage === "failed"
                     ? "Run Verification Again"
@@ -756,7 +756,7 @@ export default function LivenessPage() {
             </section>
 
             <section className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
                 Challenge Sequence
               </p>
               <div className="mt-5 space-y-3">
@@ -799,7 +799,7 @@ export default function LivenessPage() {
 
             {latestResult?.active?.face_found ? (
               <section className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
                   Live Movement Metrics
                 </p>
                 <div className="mt-5 grid grid-cols-2 gap-3">
@@ -829,7 +829,7 @@ function SummaryCard({ label, value }) {
 function Rule({ number, text }) {
   return (
     <article className="rounded-2xl bg-slate-50 p-5">
-      <span className="text-xs font-black text-[#168aad]">{number}</span>
+      <span className="text-xs font-black text-[#9B2C31]">{number}</span>
       <p className="mt-3 text-sm font-semibold leading-6 text-slate-700">
         {text}
       </p>

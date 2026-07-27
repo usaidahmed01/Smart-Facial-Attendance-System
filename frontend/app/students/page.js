@@ -418,7 +418,7 @@ export default function StudentsPage() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex min-h-20 max-w-[1500px] items-center justify-between gap-4 px-5 md:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
               SmartFace Administration
             </p>
             <h1 className="mt-1 text-xl font-bold">Student Management</h1>
@@ -428,14 +428,14 @@ export default function StudentsPage() {
             {isTeacher ? (
               <Link
                 href="/academic"
-                className="hidden rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-[#168aad] hover:text-[#168aad] sm:inline-flex"
+                className="hidden rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-[#9B2C31] hover:text-[#9B2C31] sm:inline-flex"
               >
                 Academic Setup
               </Link>
             ) : null}
             <Link
               href="/"
-              className="hidden rounded-xl bg-[#173f5f] px-4 py-2.5 text-sm font-semibold text-white sm:inline-flex"
+              className="hidden rounded-xl bg-[#80161B] px-4 py-2.5 text-sm font-semibold text-white sm:inline-flex"
             >
               Overview
             </Link>
@@ -445,8 +445,8 @@ export default function StudentsPage() {
       </header>
 
       <div className="mx-auto max-w-[1500px] p-5 md:p-8">
-        <section className="rounded-[28px] bg-[#173f5f] p-7 text-white shadow-xl shadow-slate-300/60 md:p-10">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cyan-200">
+        <section className="rounded-[28px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/60 md:p-10">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-red-100">
             {isTeacher ? "One-Time Student Registration" : "Read-Only Student Directory"}
           </p>
           <h2 className="mt-4 max-w-4xl text-3xl font-bold leading-tight md:text-5xl">
@@ -466,7 +466,7 @@ export default function StudentsPage() {
         <section className="mt-7 rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
                 New Student
               </p>
               <h3 className="mt-2 text-2xl font-bold">
@@ -478,7 +478,7 @@ export default function StudentsPage() {
             </div>
             <Link
               href="/academic"
-              className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-[#168aad] hover:text-[#168aad]"
+              className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-[#9B2C31] hover:text-[#9B2C31]"
             >
               Academic Calendar
             </Link>
@@ -585,7 +585,7 @@ export default function StudentsPage() {
                 className={`md:col-span-2 xl:col-span-3 rounded-2xl border p-4 ${
                   seatPreview.warning
                     ? "border-amber-200 bg-amber-50"
-                    : "border-cyan-200 bg-cyan-50"
+                    : "border-red-200 bg-red-50"
                 }`}
               >
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -620,7 +620,7 @@ export default function StudentsPage() {
                 isPageLoading ||
                 registrationSections.length === 0
               }
-              className="md:col-span-2 xl:col-span-3 h-12 rounded-xl bg-[#173f5f] text-sm font-bold text-white transition hover:bg-[#12334d] disabled:cursor-not-allowed disabled:opacity-60"
+              className="md:col-span-2 xl:col-span-3 h-12 rounded-xl bg-[#80161B] text-sm font-bold text-white transition hover:bg-[#5A0F13] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isRegistering
                 ? "Registering Student..."
@@ -632,8 +632,8 @@ export default function StudentsPage() {
           </>
         ) : (
           <>
-        <section className="mt-7 rounded-[24px] border border-cyan-200 bg-cyan-50 p-6 shadow-sm md:p-8">
-          <p className="text-xs font-black uppercase tracking-[0.18em] text-[#168aad]">
+        <section className="mt-7 rounded-[24px] border border-red-200 bg-red-50 p-6 shadow-sm md:p-8">
+          <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
             Viewer Read-Only Access
           </p>
           <h3 className="mt-2 text-2xl font-black text-slate-900">
@@ -650,7 +650,7 @@ export default function StudentsPage() {
         <section className="mt-7 rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
                 Student Directory
               </p>
               <h3 className="mt-2 text-2xl font-bold">
@@ -671,7 +671,7 @@ export default function StudentsPage() {
                 onChange={(event) =>
                   updateDirectory("page_size", Number(event.target.value))
                 }
-                className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold outline-none focus:border-[#168aad]"
+                className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold outline-none focus:border-[#9B2C31]"
               >
                 <option value="10">10</option>
                 <option value="20">20</option>
@@ -756,8 +756,8 @@ export default function StudentsPage() {
                     }
                     className={`rounded-xl px-5 py-2.5 text-sm font-bold transition ${
                       isActive
-                        ? "bg-[#173f5f] text-white shadow-md shadow-slate-200"
-                        : "border border-slate-200 bg-slate-50 text-slate-600 hover:border-cyan-200 hover:text-[#168aad]"
+                        ? "bg-[#80161B] text-white shadow-md shadow-slate-200"
+                        : "border border-slate-200 bg-slate-50 text-slate-600 hover:border-red-200 hover:text-[#9B2C31]"
                     }`}
                   >
                     Section {section.name}
@@ -796,7 +796,7 @@ export default function StudentsPage() {
         <section className="mt-7 overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-6 py-5 md:px-8">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
                 {directory.program_code} · Semester{" "}
                 {directory.semester_number}
               </p>
@@ -886,7 +886,7 @@ export default function StudentsPage() {
                           <div className="flex justify-end gap-2">
                             <Link
                               href={`/students/${student.id}/face-enrollment`}
-                              className="inline-flex rounded-lg border border-cyan-200 bg-cyan-50 px-3 py-2 text-xs font-bold text-[#168aad] transition hover:bg-cyan-100"
+                              className="inline-flex rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-[#9B2C31] transition hover:bg-red-100"
                             >
                               {student.face_status === "registered"
                                 ? "Review Face"
@@ -894,7 +894,7 @@ export default function StudentsPage() {
                             </Link>
                             <Link
                               href={`/students/${student.id}`}
-                              className="inline-flex rounded-lg bg-[#173f5f] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#12334d]"
+                              className="inline-flex rounded-lg bg-[#80161B] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#5A0F13]"
                             >
                               Manage Courses
                             </Link>
@@ -902,7 +902,7 @@ export default function StudentsPage() {
                         ) : (
                           <Link
                             href={`/analytics/students/${student.id}`}
-                            className="inline-flex rounded-lg bg-[#173f5f] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#12334d]"
+                            className="inline-flex rounded-lg bg-[#80161B] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#5A0F13]"
                           >
                             View Attendance
                           </Link>
@@ -935,7 +935,7 @@ export default function StudentsPage() {
                     page: currentDirectory.page - 1,
                   }))
                 }
-                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:border-[#168aad] hover:text-[#168aad] disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:border-[#9B2C31] hover:text-[#9B2C31] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Previous
               </button>
@@ -952,8 +952,8 @@ export default function StudentsPage() {
                   }
                   className={`h-10 min-w-10 rounded-lg px-3 text-sm font-bold transition ${
                     students.page === pageNumber
-                      ? "bg-[#173f5f] text-white"
-                      : "border border-slate-200 text-slate-600 hover:border-[#168aad] hover:text-[#168aad]"
+                      ? "bg-[#80161B] text-white"
+                      : "border border-slate-200 text-slate-600 hover:border-[#9B2C31] hover:text-[#9B2C31]"
                   }`}
                 >
                   {pageNumber}
@@ -972,7 +972,7 @@ export default function StudentsPage() {
                     page: currentDirectory.page + 1,
                   }))
                 }
-                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:border-[#168aad] hover:text-[#168aad] disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:border-[#9B2C31] hover:text-[#9B2C31] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Next
               </button>
@@ -997,8 +997,8 @@ export default function StudentsPage() {
         }
 
         :global(.input-control:focus) {
-          border-color: #168aad;
-          box-shadow: 0 0 0 4px rgba(22, 138, 173, 0.12);
+          border-color: #9B2C31;
+          box-shadow: 0 0 0 4px rgba(128, 22, 27, 0.12);
         }
       `}</style>
     </main>

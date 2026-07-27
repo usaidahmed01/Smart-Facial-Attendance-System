@@ -80,7 +80,7 @@ export default function AccountPage() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex min-h-20 max-w-6xl items-center justify-between gap-4 px-5 md:px-8">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#168aad]">
+            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
               SmartFace Account
             </p>
             <h1 className="mt-1 text-xl font-black">My Account</h1>
@@ -90,8 +90,8 @@ export default function AccountPage() {
       </header>
 
       <div className="mx-auto grid max-w-6xl gap-6 p-5 md:p-8 lg:grid-cols-[0.75fr_1.25fr]">
-        <section className="rounded-[26px] bg-[#173f5f] p-7 text-white shadow-xl shadow-slate-300/50">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-cyan-300 text-xl font-black text-[#173f5f]">
+        <section className="rounded-[26px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/50">
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-xl font-black text-[#80161B]">
             {user?.full_name
               ?.split(" ")
               .slice(0, 2)
@@ -103,7 +103,7 @@ export default function AccountPage() {
             {user?.full_name}
           </h2>
           <p className="mt-2 text-sm text-slate-300">{user?.email}</p>
-          <span className="mt-5 inline-flex rounded-full bg-white/10 px-3 py-1.5 text-xs font-black uppercase tracking-wide text-cyan-200 ring-1 ring-white/15">
+          <span className="mt-5 inline-flex rounded-full bg-white/10 px-3 py-1.5 text-xs font-black uppercase tracking-wide text-red-100 ring-1 ring-white/15">
             {user?.role}
           </span>
 
@@ -129,7 +129,7 @@ export default function AccountPage() {
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/"
-              className="rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#173f5f]"
+              className="rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#80161B]"
             >
               Dashboard
             </Link>
@@ -144,7 +144,7 @@ export default function AccountPage() {
         </section>
 
         <section className="rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-          <p className="text-xs font-black uppercase tracking-[0.18em] text-[#168aad]">
+          <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
             Security
           </p>
           <h2 className="mt-2 text-2xl font-black">Change password</h2>
@@ -188,7 +188,7 @@ export default function AccountPage() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-[#173f5f] px-5 py-3 text-sm font-black text-white disabled:opacity-60"
+              className="rounded-xl bg-[#80161B] px-5 py-3 text-sm font-black text-white disabled:opacity-60"
             >
               {saving ? "Updating Password…" : "Update Password"}
             </button>
@@ -209,7 +209,7 @@ function PasswordField({ label, value, onChange }) {
         minLength={8}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-2 h-12 w-full rounded-xl border border-slate-200 px-4 font-semibold outline-none focus:border-[#168aad] focus:ring-4 focus:ring-cyan-100"
+        className="mt-2 h-12 w-full rounded-xl border border-slate-200 px-4 font-semibold outline-none focus:border-[#9B2C31] focus:ring-4 focus:ring-red-100"
       />
     </label>
   );

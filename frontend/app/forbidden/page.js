@@ -12,7 +12,7 @@ export default function ForbiddenPage() {
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-2xl font-black text-amber-700">
           RO
         </div>
-        <p className="mt-6 text-xs font-black uppercase tracking-[0.2em] text-[#168aad]">
+        <p className="mt-6 text-xs font-black uppercase tracking-[0.2em] text-[#9B2C31]">
           Read-Only Account
         </p>
         <h1 className="mt-3 text-3xl font-black">
@@ -28,7 +28,7 @@ export default function ForbiddenPage() {
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link
             href="/"
-            className="rounded-xl bg-[#173f5f] px-5 py-3 text-sm font-bold text-white"
+            className="rounded-xl bg-[#80161B] px-5 py-3 text-sm font-bold text-white"
           >
             Back to Dashboard
           </Link>

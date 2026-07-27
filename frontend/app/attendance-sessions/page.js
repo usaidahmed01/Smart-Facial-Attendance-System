@@ -157,20 +157,20 @@ export default function AttendanceSessionsPage() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex min-h-20 max-w-[1500px] items-center justify-between gap-4 px-5 md:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
               SmartFace Administration
             </p>
             <h1 className="mt-1 text-xl font-bold">Attendance Sessions</h1>
           </div>
-          <Link href="/" className="rounded-xl bg-[#173f5f] px-4 py-2.5 text-sm font-semibold text-white">
+          <Link href="/" className="rounded-xl bg-[#80161B] px-4 py-2.5 text-sm font-semibold text-white">
             Overview
           </Link>
         </div>
       </header>
 
       <div className="mx-auto max-w-[1500px] p-5 md:p-8">
-        <section className="rounded-[28px] bg-[#173f5f] p-7 text-white shadow-xl shadow-slate-300/60 md:p-10">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cyan-200">
+        <section className="rounded-[28px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/60 md:p-10">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-red-100">
             Course-Based Facial Attendance
           </p>
           <h2 className="mt-4 max-w-4xl text-3xl font-bold leading-tight md:text-5xl">
@@ -189,7 +189,7 @@ export default function AttendanceSessionsPage() {
 
         <div className="mt-7 grid gap-7 xl:grid-cols-[0.85fr_1.35fr]">
           <section className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">New Session</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">New Session</p>
             <h3 className="mt-2 text-2xl font-bold">Select the class context</h3>
 
             <form onSubmit={createSession} className="mt-7 space-y-5">
@@ -236,7 +236,7 @@ export default function AttendanceSessionsPage() {
                   type="checkbox"
                   checked={form.include_additional_students}
                   onChange={(event) => updateForm("include_additional_students", event.target.checked)}
-                  className="mt-1 h-4 w-4 accent-[#168aad]"
+                  className="mt-1 h-4 w-4 accent-[#9B2C31]"
                 />
                 <span>
                   <span className="block text-sm font-bold text-slate-800">Include additional/repeat students</span>
@@ -247,7 +247,7 @@ export default function AttendanceSessionsPage() {
               <button
                 type="submit"
                 disabled={isCreating || !form.section_id || !form.course_id}
-                className="h-12 w-full rounded-xl bg-[#173f5f] text-sm font-bold text-white transition hover:bg-[#12334d] disabled:cursor-not-allowed disabled:opacity-60"
+                className="h-12 w-full rounded-xl bg-[#80161B] text-sm font-bold text-white transition hover:bg-[#5A0F13] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isCreating ? "Starting Session..." : "Start Attendance Session"}
               </button>
@@ -257,7 +257,7 @@ export default function AttendanceSessionsPage() {
           <section className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">Session Directory</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">Session Directory</p>
                 <h3 className="mt-2 text-2xl font-bold">Recent attendance sessions</h3>
               </div>
               <span className="rounded-full bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-600">{sessions.length} total</span>
@@ -275,7 +275,7 @@ export default function AttendanceSessionsPage() {
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-lg bg-[#173f5f] px-3 py-1.5 text-xs font-bold text-white">{session.course.code}</span>
+                        <span className="rounded-lg bg-[#80161B] px-3 py-1.5 text-xs font-bold text-white">{session.course.code}</span>
                         <span className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wide ${session.status === "active" ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-600"}`}>
                           {session.status}
                         </span>
@@ -287,7 +287,7 @@ export default function AttendanceSessionsPage() {
                       <p className="mt-1 text-xs text-slate-400">{session.session_date} · {session.attendance_count} present</p>
                     </div>
 
-                    <Link href={`/attendance-sessions/${session.id}`} className="rounded-xl bg-[#173f5f] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#12334d]">
+                    <Link href={`/attendance-sessions/${session.id}`} className="rounded-xl bg-[#80161B] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#5A0F13]">
                       {session.status === "active" ? "Open Live Session" : "View Session"}
                     </Link>
                   </div>
@@ -313,8 +313,8 @@ export default function AttendanceSessionsPage() {
           transition: 0.2s ease;
         }
         :global(.input-style:focus) {
-          border-color: #168aad;
-          box-shadow: 0 0 0 4px rgba(22, 138, 173, 0.12);
+          border-color: #9B2C31;
+          box-shadow: 0 0 0 4px rgba(128, 22, 27, 0.12);
         }
       `}</style>
     </main>

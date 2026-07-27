@@ -296,7 +296,7 @@ export default function FaceEnrollmentPage() {
           </p>
           <Link
             href="/students"
-            className="mt-4 inline-flex text-sm font-bold text-[#168aad]"
+            className="mt-4 inline-flex text-sm font-bold text-[#9B2C31]"
           >
             Back to Students
           </Link>
@@ -312,7 +312,7 @@ export default function FaceEnrollmentPage() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex min-h-20 max-w-[1500px] items-center justify-between gap-4 px-5 md:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
               SmartFace Administration
             </p>
             <h1 className="mt-1 text-xl font-bold">Face Enrollment</h1>
@@ -321,13 +321,13 @@ export default function FaceEnrollmentPage() {
           <div className="flex flex-wrap gap-3">
             <Link
               href={`/students/${studentId}`}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-[#168aad] hover:text-[#168aad]"
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-[#9B2C31] hover:text-[#9B2C31]"
             >
               Manage Courses
             </Link>
             <Link
               href="/students"
-              className="rounded-xl bg-[#173f5f] px-4 py-2.5 text-sm font-semibold text-white"
+              className="rounded-xl bg-[#80161B] px-4 py-2.5 text-sm font-semibold text-white"
             >
               Student Directory
             </Link>
@@ -336,8 +336,8 @@ export default function FaceEnrollmentPage() {
       </header>
 
       <div className="mx-auto max-w-[1500px] p-5 md:p-8">
-        <section className="overflow-hidden rounded-[28px] bg-[#173f5f] p-7 text-white shadow-xl shadow-slate-300/60 md:p-10">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cyan-200">
+        <section className="overflow-hidden rounded-[28px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/60 md:p-10">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-red-100">
             One-Time Biometric Registration
           </p>
 
@@ -368,7 +368,7 @@ export default function FaceEnrollmentPage() {
         <section className="mt-7 rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
                 Capture Rules
               </p>
               <h3 className="mt-2 text-2xl font-bold">
@@ -435,10 +435,10 @@ export default function FaceEnrollmentPage() {
             ].map((rule) => (
               <article
                 key={rule.number}
-                className="group rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:border-cyan-200 hover:bg-cyan-50/40"
+                className="group rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:border-red-200 hover:bg-red-50/40"
               >
                 <div className="flex items-start gap-4">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#173f5f] text-xs font-bold text-white shadow-sm">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#80161B] text-xs font-bold text-white shadow-sm">
                     {rule.number}
                   </span>
                   <div>
@@ -470,7 +470,7 @@ export default function FaceEnrollmentPage() {
           <section className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
                   Live Camera
                 </p>
                 <h3 className="mt-2 text-2xl font-bold">
@@ -517,8 +517,8 @@ export default function FaceEnrollmentPage() {
 
             <canvas ref={canvasRef} className="hidden" />
 
-            <div className="mt-5 rounded-2xl border border-cyan-200 bg-cyan-50 p-4">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#168aad]">
+            <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#9B2C31]">
                 Current instruction
               </p>
               <p className="mt-2 font-semibold text-slate-900">
@@ -530,7 +530,7 @@ export default function FaceEnrollmentPage() {
               <button
                 type="button"
                 onClick={startCamera}
-                className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-[#168aad] hover:text-[#168aad]"
+                className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-[#9B2C31] hover:text-[#9B2C31]"
               >
                 {isCameraRunning ? "Restart Camera" : "Start Camera"}
               </button>
@@ -543,7 +543,7 @@ export default function FaceEnrollmentPage() {
                   isCapturing ||
                   !data.profile.can_capture_more
                 }
-                className="rounded-xl bg-[#173f5f] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#12334d] disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-xl bg-[#80161B] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#5A0F13] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isCapturing
                   ? "Analyzing Sample..."
@@ -566,7 +566,7 @@ export default function FaceEnrollmentPage() {
           <aside className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8 xl:sticky xl:top-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
                   Enrollment Progress
                 </p>
                 <h3 className="mt-2 text-2xl font-bold">
@@ -585,10 +585,10 @@ export default function FaceEnrollmentPage() {
               </span>
             </div>
 
-            <div className="mt-7 rounded-3xl bg-[#173f5f] p-6 text-white">
+            <div className="mt-7 rounded-3xl bg-[#80161B] p-6 text-white">
               <div className="flex items-end justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-cyan-200">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-red-100">
                     Required progress
                   </p>
                   <p className="mt-3 text-4xl font-bold">
@@ -599,14 +599,14 @@ export default function FaceEnrollmentPage() {
                   </p>
                 </div>
 
-                <p className="text-2xl font-bold text-cyan-200">
+                <p className="text-2xl font-bold text-red-100">
                   {progressPercentage}%
                 </p>
               </div>
 
               <div className="mt-5 h-3 overflow-hidden rounded-full bg-white/15">
                 <div
-                  className="h-full rounded-full bg-cyan-300 transition-all duration-300"
+                  className="h-full rounded-full bg-white transition-all duration-300"
                   style={{ width: `${progressPercentage}%` }}
                 />
               </div>
@@ -637,8 +637,8 @@ export default function FaceEnrollmentPage() {
               </div>
             </div>
 
-            <div className="mt-5 rounded-2xl border border-cyan-200 bg-cyan-50 p-4">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#168aad]">
+            <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#9B2C31]">
                 Next requested sample
               </p>
               <p className="mt-2 text-sm font-semibold leading-6 text-slate-900">
@@ -685,7 +685,7 @@ export default function FaceEnrollmentPage() {
         <section className="mt-7 rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
                 Accepted Samples
               </p>
               <h3 className="mt-2 text-2xl font-bold">Enrollment gallery</h3>

@@ -186,30 +186,6 @@ export default function Home() {
               {user?.role}
             </span>
           </div>
-
-          <div className="mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-            <p className="text-xs font-bold uppercase tracking-[0.15em] text-slate-400">
-              Quick Status
-            </p>
-            <div className="mt-3 flex items-center justify-between">
-              <span className="text-sm font-semibold text-slate-700">
-                API connection
-              </span>
-              <span
-                className={`h-2.5 w-2.5 rounded-full ${
-                  apiStatus === "online"
-                    ? "bg-emerald-500"
-                    : apiStatus === "offline"
-                      ? "bg-red-500"
-                      : "bg-amber-500"
-                }`}
-              />
-            </div>
-            <p className="mt-2 text-xs leading-5 text-slate-500">
-              Attendance, recognition and reporting modules are connected to
-              the local FastAPI backend.
-            </p>
-          </div>
         </aside>
 
         <section className="min-w-0 flex-1">

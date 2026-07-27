@@ -2,6 +2,7 @@ $ErrorActionPreference = "Stop"
 
 $BackendRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
 $ModelDirectory = Join-Path $BackendRoot "models\liveness"
+
 New-Item -ItemType Directory -Force $ModelDirectory | Out-Null
 
 $Files = @(
@@ -21,13 +22,46 @@ $Files = @(
 
 foreach ($File in $Files) {
     $Destination = Join-Path $ModelDirectory $File.Name
-    Write-Host "Downloading $($File.Name)..." -ForegroundColor Cyan
-    Invoke-WebRequest -Uri $File.Url -OutFile $Destination
 
-    if ((Get-Item $Destination).Length -le 0) {
-        throw "Downloaded file is empty: $Destination"
+    if (
+        (Test-Path $Destination) -and
+        (Get-Item $Destination).Length -gt 0
+    ) {
+        Write-Host "$($File.Name) is already installed." `
+            -ForegroundColor DarkGreen
+        continue
+    }
+
+    $TemporaryFile = "$Destination.download"
+
+    try {
+        Write-Host "Downloading $($File.Name)..." -ForegroundColor Cyan
+
+        Invoke-WebRequest `
+            -Uri $File.Url `
+            -OutFile $TemporaryFile `
+            -Headers @{ "User-Agent" = "SmartFace-Model-Setup" }
+
+        if (-not (Test-Path $TemporaryFile)) {
+            throw "Download did not create the expected file."
+        }
+
+        if ((Get-Item $TemporaryFile).Length -le 0) {
+            throw "Downloaded file is empty."
+        }
+
+        Move-Item $TemporaryFile $Destination -Force
+    }
+    finally {
+        if (Test-Path $TemporaryFile) {
+            Remove-Item $TemporaryFile -Force
+        }
     }
 }
 
-Write-Host "`nSmartFace liveness models are ready:" -ForegroundColor Green
-Get-ChildItem $ModelDirectory | Select-Object Name, Length
+Write-Host "`nSmartFace liveness models are ready:" `
+    -ForegroundColor Green
+
+Get-ChildItem $ModelDirectory |
+    Sort-Object Name |
+    Select-Object Name, Length

@@ -14,7 +14,7 @@ const statusMeta = {
   },
   on_track: {
     label: "On Track",
-    className: "bg-cyan-100 text-cyan-700 ring-cyan-200",
+    className: "bg-red-100 text-cyan-700 ring-red-200",
   },
   warning: {
     label: "Warning",
@@ -84,7 +84,7 @@ export default function StudentAttendanceAnalyticsPage() {
           <h1 className="text-xl font-bold text-red-800">Student unavailable</h1>
           <Link
             href="/analytics"
-            className="mt-5 inline-flex rounded-xl bg-[#173f5f] px-4 py-2.5 text-sm font-bold text-white"
+            className="mt-5 inline-flex rounded-xl bg-[#80161B] px-4 py-2.5 text-sm font-bold text-white"
           >
             Back to Analytics
           </Link>
@@ -103,7 +103,7 @@ export default function StudentAttendanceAnalyticsPage() {
       <header className="border-b border-slate-200 bg-white/95">
         <div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-4 px-5 py-5 md:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
               Student Attendance Intelligence
             </p>
             <h1 className="mt-1 text-2xl font-bold">{student.full_name}</h1>
@@ -118,7 +118,7 @@ export default function StudentAttendanceAnalyticsPage() {
             </Link>
             <Link
               href="/reports"
-              className="rounded-xl bg-[#173f5f] px-4 py-2.5 text-sm font-bold text-white"
+              className="rounded-xl bg-[#80161B] px-4 py-2.5 text-sm font-bold text-white"
             >
               Attendance Reports
             </Link>
@@ -127,10 +127,10 @@ export default function StudentAttendanceAnalyticsPage() {
       </header>
 
       <div className="mx-auto max-w-[1500px] px-5 py-7 md:px-8">
-        <section className="rounded-[28px] bg-[#173f5f] p-7 text-white shadow-xl shadow-slate-300/50 md:p-9">
+        <section className="rounded-[28px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/50 md:p-9">
           <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
             <div>
-              <p className="text-sm font-semibold text-cyan-200">
+              <p className="text-sm font-semibold text-red-100">
                 {student.seat_number}
               </p>
               <h2 className="mt-3 text-3xl font-bold md:text-4xl">
@@ -143,7 +143,7 @@ export default function StudentAttendanceAnalyticsPage() {
             </div>
 
             <label className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/15">
-              <span className="block text-xs font-bold uppercase tracking-[0.12em] text-cyan-100">
+              <span className="block text-xs font-bold uppercase tracking-[0.12em] text-red-100">
                 Required attendance
               </span>
               <div className="mt-2 flex items-center gap-2">
@@ -193,7 +193,7 @@ export default function StudentAttendanceAnalyticsPage() {
 
         <section className="mt-6 grid gap-6 xl:grid-cols-[0.65fr_1.35fr]">
           <article className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
               Current Standing
             </p>
             <h3 className="mt-2 text-xl font-bold">Attendance status</h3>
@@ -204,7 +204,7 @@ export default function StudentAttendanceAnalyticsPage() {
 
             <div className="mt-6 h-3 overflow-hidden rounded-full bg-slate-100">
               <div
-                className="h-full rounded-full bg-[#168aad]"
+                className="h-full rounded-full bg-[#9B2C31]"
                 style={{ width: `${overall.attendance_rate}%` }}
               />
             </div>
@@ -224,7 +224,7 @@ export default function StudentAttendanceAnalyticsPage() {
 
           <article className="rounded-[24px] border border-slate-200 bg-white shadow-sm">
             <div className="border-b border-slate-100 px-6 py-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
                 Course Breakdown
               </p>
               <h3 className="mt-1 text-xl font-bold">
@@ -293,7 +293,7 @@ export default function StudentAttendanceAnalyticsPage() {
 
         <section className="mt-6 rounded-[24px] border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-100 px-6 py-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#168aad]">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
               Attendance History
             </p>
             <h3 className="mt-1 text-xl font-bold">Recent closed sessions</h3>
@@ -358,7 +358,7 @@ export default function StudentAttendanceAnalyticsPage() {
                       <td className="px-5 py-4 text-right">
                         <Link
                           href={`/reports/${record.session_id}`}
-                          className="text-xs font-bold text-[#168aad]"
+                          className="text-xs font-bold text-[#9B2C31]"
                         >
                           Open report →
                         </Link>

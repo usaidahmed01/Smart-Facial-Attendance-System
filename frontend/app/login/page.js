@@ -103,13 +103,13 @@ export default function LoginPage() {
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#eef3f8] text-slate-900">
-      <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-cyan-300/20 blur-3xl" />
-      <div className="absolute -bottom-40 -right-24 h-[30rem] w-[30rem] rounded-full bg-[#173f5f]/10 blur-3xl" />
+      <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-white/20 blur-3xl" />
+      <div className="absolute -bottom-40 -right-24 h-[30rem] w-[30rem] rounded-full bg-[#80161B]/10 blur-3xl" />
 
       <div className="relative mx-auto grid min-h-screen max-w-[1500px] lg:grid-cols-[1.08fr_0.92fr]">
-        <section className="hidden flex-col justify-between bg-[#173f5f] p-12 text-white lg:flex xl:p-16">
+        <section className="hidden flex-col justify-between bg-[#80161B] p-12 text-white lg:flex xl:p-16">
           <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-300 text-xl font-black text-[#173f5f]">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-xl font-black text-[#80161B]">
               SF
             </div>
             <div>
@@ -121,7 +121,7 @@ export default function LoginPage() {
           </div>
 
           <div className="max-w-xl">
-            <p className="text-xs font-black uppercase tracking-[0.22em] text-cyan-200">
+            <p className="text-xs font-black uppercase tracking-[0.22em] text-red-100">
               Secure Classroom Access
             </p>
             <h1 className="mt-5 text-5xl font-black leading-tight">
@@ -144,21 +144,17 @@ export default function LoginPage() {
               />
             </div>
           </div>
-
-          <p className="text-xs text-slate-400">
-            Local CPU-first facial recognition and liveness verification
-          </p>
         </section>
 
         <section className="flex items-center justify-center p-5 md:p-10">
           <div className="w-full max-w-lg rounded-[30px] border border-white/80 bg-white/95 p-7 shadow-2xl shadow-slate-300/50 backdrop-blur md:p-9">
             <div className="lg:hidden">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#173f5f] font-black text-white">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#80161B] font-black text-white">
                 SF
               </div>
             </div>
 
-            <p className="mt-6 text-xs font-black uppercase tracking-[0.18em] text-[#168aad] lg:mt-0">
+            <p className="mt-6 text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31] lg:mt-0">
               {bootstrapRequired
                 ? "First-Time Setup"
                 : "SmartFace Access"}
@@ -234,7 +230,7 @@ export default function LoginPage() {
                       onClick={() =>
                         setShowPassword((current) => !current)
                       }
-                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-bold text-[#168aad]"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-bold text-[#9B2C31]"
                     >
                       {showPassword ? "Hide" : "Show"}
                     </button>
@@ -244,7 +240,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="h-13 w-full rounded-xl bg-[#173f5f] px-5 py-3.5 text-sm font-black text-white transition hover:bg-[#12334d] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="h-13 w-full rounded-xl bg-[#80161B] px-5 py-3.5 text-sm font-black text-white transition hover:bg-[#5A0F13] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {submitting
                     ? "Please wait…"
@@ -255,8 +251,8 @@ export default function LoginPage() {
               </form>
             )}
 
-            <div className="mt-7 rounded-2xl border border-cyan-100 bg-cyan-50/60 p-4">
-              <p className="text-xs font-bold leading-5 text-[#176b87]">
+            <div className="mt-7 rounded-2xl border border-red-100 bg-red-50/60 p-4">
+              <p className="text-xs font-bold leading-5 text-[#80161B]">
                 Viewer accounts are enforced as read-only by the FastAPI
                 backend, not only by hidden frontend buttons.
               </p>
@@ -282,8 +278,8 @@ export default function LoginPage() {
         }
 
         :global(.auth-input:focus) {
-          border-color: #168aad;
-          box-shadow: 0 0 0 4px rgba(22, 138, 173, 0.12);
+          border-color: #9B2C31;
+          box-shadow: 0 0 0 4px rgba(128, 22, 27, 0.12);
         }
       `}</style>
     </main>

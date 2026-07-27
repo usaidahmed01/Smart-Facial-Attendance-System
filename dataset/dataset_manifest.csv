@@ -1,0 +1,5 @@
+﻿Dataset Component,Subjects/Records,Samples,Purpose,Stored Format,Contains Biometric Data,Privacy Status,Notes
+Student Enrollment,Fill final student count,8-12 accepted samples per student,Create ArcFace centroid profiles,Private face images + PostgreSQL embeddings,Yes,Private / consent required,
+Known Calibration Probes,Fill final known subject count,5-10 independent probes per subject recommended,Measure genuine similarities,PostgreSQL embeddings and quality metadata,Yes,Private / anonymize manifest,
+Unknown Calibration Probes,Fill final unknown subject count,15-20 total recommended,Measure unknown/impostor similarities,PostgreSQL embeddings and quality metadata,Yes,Private / anonymize manifest,
+Attendance Records,Fill final record count,Application generated,Reports and analytics,PostgreSQL structured records,No face image required,Remove personal data for public sharing,
