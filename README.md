@@ -9,6 +9,9 @@ Large pretrained model binaries are downloaded after cloning the project and
 are intentionally excluded from normal Git history.
 
 ---
+Note: Youtube Video Link: https://youtu.be/0l8h9bVqD2Q
+---
+
 
 ## Project Team
 
