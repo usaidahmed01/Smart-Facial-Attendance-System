@@ -582,12 +582,6 @@ PostgreSQL must already be running.
 
 ---
 
-## 10. Put It Online (Free Live Link)
-
-SmartFace can run online for free on Hugging Face Spaces, with the database on
-Neon. The `Dockerfile` and `deploy/` folder do the setup; follow
-[deploy/DEPLOY_HUGGINGFACE.md](deploy/DEPLOY_HUGGINGFACE.md) step by step.
-
 ## Expected Output
 
 After successful setup:
