@@ -130,7 +130,7 @@ export default function SystemCenterPage() {
     } catch (error) {
       setToast({
         type: "error",
-        title: "System Center unavailable",
+        title: "Settings could not be loaded",
         message: error.message,
       });
     } finally {
@@ -309,17 +309,17 @@ export default function SystemCenterPage() {
   const recognition = overview.recognition || {};
 
   return (
-    <main className="min-h-screen bg-[#f3f6fa] text-slate-900">
+    <main className="min-h-screen text-slate-900">
       <Toast toast={toast} onClose={() => setToast(null)} />
 
-      <header className="relative z-20 border-b border-slate-200 bg-white">
+      <header className="page-header relative z-20">
         <div className="mx-auto flex min-h-20 max-w-[1600px] items-center justify-between gap-4 px-5 md:px-8">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
-              Teacher System Controls
+            <p className="eyebrow">
+              Administration
             </p>
             <h1 className="mt-1 text-xl font-black">
-              System Center
+              Settings & Backups
             </h1>
           </div>
 
@@ -328,7 +328,7 @@ export default function SystemCenterPage() {
               href="/diagnostics"
               className="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-bold text-[#80161B] sm:inline-flex"
             >
-              QA Diagnostics
+              System Health
             </Link>
             <Link
               href="/"
@@ -342,24 +342,24 @@ export default function SystemCenterPage() {
       </header>
 
       <div className="mx-auto max-w-[1600px] p-5 md:p-8">
-        <section className="overflow-hidden rounded-[30px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/50 md:p-9">
+        <section className="overflow-hidden rounded-[30px] hero p-7 text-white md:p-9">
           <div className="grid gap-8 xl:grid-cols-[1.25fr_0.75fr] xl:items-end">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.22em] text-red-100">
-                Operations, Safety & Accountability
+              <p className="eyebrow eyebrow-light">
+                Settings & Backups
               </p>
               <h2 className="mt-4 max-w-4xl text-3xl font-black leading-tight md:text-5xl">
                 Keep SmartFace traceable, configurable and backed up.
               </h2>
               <p className="mt-5 max-w-3xl text-sm leading-7 text-slate-200">
-                Review authenticated changes, manage local preferences
-                and create portable ZIP snapshots without exposing the
-                JWT secret or plain-text passwords.
+                Review who changed what, adjust SmartFace preferences and
+                create backups. Passwords and secret keys are never
+                included in a backup.
               </p>
             </div>
 
             <div className="rounded-2xl bg-white/10 p-5 ring-1 ring-white/15">
-              <p className="text-xs font-black uppercase tracking-[0.15em] text-red-100">
+              <p className="eyebrow eyebrow-light">
                 Recognition Status
               </p>
               <p className="mt-3 text-3xl font-black">
@@ -424,23 +424,23 @@ export default function SystemCenterPage() {
         </section>
 
         {loading ? (
-          <section className="mt-6 rounded-[24px] border border-slate-200 bg-white p-14 text-center text-sm font-bold text-slate-500">
-            Loading System Center…
+          <section className="card mt-6 p-14 text-center text-sm font-bold text-slate-500">
+            Loading settings…
           </section>
         ) : null}
 
         {!loading && activeTab === "overview" ? (
           <section className="mt-6 grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-            <article className="rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-              <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
+            <article className="card p-6 md:p-8">
+              <p className="eyebrow">
                 Local Preferences
               </p>
               <h3 className="mt-2 text-2xl font-black">
                 System settings
               </h3>
               <p className="mt-2 text-sm leading-6 text-slate-500">
-                These settings are stored in PostgreSQL and are included
-                in future backups.
+                These settings are saved in the database and included in
+                future backups.
               </p>
 
               <form
@@ -547,7 +547,7 @@ export default function SystemCenterPage() {
                   <button
                     type="submit"
                     disabled={savingSettings}
-                    className="rounded-xl bg-[#80161B] px-5 py-3 text-sm font-black text-white disabled:opacity-60"
+                    className="rounded-xl btn-primary px-5 py-3 text-sm font-black text-white disabled:opacity-60"
                   >
                     {savingSettings
                       ? "Saving Settings…"
@@ -557,8 +557,8 @@ export default function SystemCenterPage() {
               </form>
             </article>
 
-            <article className="rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-              <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
+            <article className="card p-6 md:p-8">
+              <p className="eyebrow">
                 Storage Health
               </p>
               <h3 className="mt-2 text-2xl font-black">
@@ -583,7 +583,7 @@ export default function SystemCenterPage() {
                 <HealthRow
                   label="Audit trail"
                   value={`${counts.audit_events || 0} event(s)`}
-                  note="Authenticated server-side changes"
+                  note="Changes made by signed-in users"
                 />
                 <HealthRow
                   label="Backup retention"
@@ -594,12 +594,13 @@ export default function SystemCenterPage() {
 
               <div className="mt-7 rounded-2xl border border-amber-200 bg-amber-50 p-4">
                 <p className="text-sm font-black text-amber-800">
-                  Portable backup limitation
+                  What a backup does not include
                 </p>
                 <p className="mt-2 text-xs leading-5 text-amber-700">
-                  Password hashes and environment secrets are deliberately
-                  excluded. Keep your backend <code>.env</code> separately
-                  and protect every ZIP containing biometric templates.
+                  Passwords and the server&apos;s secret settings are never
+                  included, so keep a separate copy of the server settings
+                  file. Store backups safely, because they contain students&apos;
+                  face data.
                 </p>
               </div>
             </article>
@@ -608,17 +609,18 @@ export default function SystemCenterPage() {
 
         {!loading && activeTab === "backups" ? (
           <section className="mt-6 grid gap-6 xl:grid-cols-[0.7fr_1.3fr]">
-            <article className="rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-              <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
+            <article className="card p-6 md:p-8">
+              <p className="eyebrow">
                 New Snapshot
               </p>
               <h3 className="mt-2 text-2xl font-black">
                 Create portable backup
               </h3>
               <p className="mt-3 text-sm leading-7 text-slate-500">
-                The ZIP contains JSON exports of SmartFace database
-                tables plus a manifest. AI model files and environment
-                secrets are never included.
+                Saves a ZIP file containing every SmartFace record, taken
+                from one consistent moment in time. Even if attendance is
+                being marked while the backup runs, the backup stays
+                internally consistent.
               </p>
 
               <label className="mt-6 flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
@@ -635,8 +637,8 @@ export default function SystemCenterPage() {
                     Include face images
                   </span>
                   <span className="mt-1 block text-xs leading-5 text-slate-500">
-                    Biometric embeddings are already in database exports.
-                    Enable this only when image-level recovery is needed.
+                    Face measurements are always included. Turn this on only
+                    if you also need the original enrollment photos.
                   </span>
                 </span>
               </label>
@@ -645,7 +647,7 @@ export default function SystemCenterPage() {
                 type="button"
                 onClick={createBackup}
                 disabled={creatingBackup}
-                className="mt-6 w-full rounded-xl bg-[#80161B] px-5 py-3 text-sm font-black text-white disabled:opacity-60"
+                className="mt-6 w-full rounded-xl btn-primary px-5 py-3 text-sm font-black text-white disabled:opacity-60"
               >
                 {creatingBackup
                   ? "Creating Backup…"
@@ -653,10 +655,10 @@ export default function SystemCenterPage() {
               </button>
             </article>
 
-            <article className="overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-sm">
+            <article className="card overflow-hidden">
               <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
+                  <p className="eyebrow">
                     Saved Snapshots
                   </p>
                   <h3 className="mt-1 text-2xl font-black">
@@ -735,11 +737,11 @@ export default function SystemCenterPage() {
         ) : null}
 
         {!loading && activeTab === "audit" ? (
-          <section className="mt-6 overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-sm">
+          <section className="card mt-6 overflow-hidden">
             <div className="border-b border-slate-100 px-6 py-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
+                  <p className="eyebrow">
                     Accountability
                   </p>
                   <h3 className="mt-1 text-2xl font-black">
@@ -761,7 +763,7 @@ export default function SystemCenterPage() {
                         event.target.value,
                       )
                     }
-                    placeholder="Search user or path"
+                    placeholder="Search user or action"
                     className="audit-control"
                   />
                   <select
@@ -774,11 +776,10 @@ export default function SystemCenterPage() {
                     }
                     className="audit-control"
                   >
-                    <option value="">All methods</option>
-                    <option value="POST">POST</option>
-                    <option value="PATCH">PATCH</option>
-                    <option value="PUT">PUT</option>
-                    <option value="DELETE">DELETE</option>
+                    <option value="">All change types</option>
+                    <option value="POST">Created / started</option>
+                    <option value="PATCH">Updated</option>
+                    <option value="DELETE">Deleted / reset</option>
                   </select>
                   <select
                     value={auditFilters.result}
@@ -817,11 +818,9 @@ export default function SystemCenterPage() {
                 <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                   <tr>
                     <th className="px-6 py-4">Time</th>
-                    <th className="px-5 py-4">Actor</th>
-                    <th className="px-5 py-4">Action</th>
-                    <th className="px-5 py-4">Resource</th>
+                    <th className="px-5 py-4">User</th>
+                    <th className="px-5 py-4">What happened</th>
                     <th className="px-5 py-4">Result</th>
-                    <th className="px-5 py-4">Duration</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -837,40 +836,31 @@ export default function SystemCenterPage() {
                           <p className="text-sm font-black">
                             {item.actor_name}
                           </p>
-                          <p className="mt-1 text-xs text-slate-500">
-                            {item.actor_role} · {item.ip_address || "local"}
+                          <p className="mt-1 text-xs capitalize text-slate-500">
+                            {item.actor_role}
                           </p>
                         </td>
                         <td className="px-5 py-4">
-                          <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-slate-700">
-                            {item.method} · {item.action}
-                          </span>
-                        </td>
-                        <td className="px-5 py-4">
-                          <p className="max-w-sm truncate text-sm font-semibold text-slate-700">
-                            {item.path}
+                          <p className="max-w-md text-sm font-semibold text-slate-700">
+                            {item.description}
                           </p>
-                          <p className="mt-1 text-xs text-slate-400">
-                            {item.resource_type || "api"}
-                            {item.resource_id
-                              ? ` #${item.resource_id}`
-                              : ""}
-                          </p>
+                          {item.resource_id ? (
+                            <p className="mt-1 text-xs text-slate-400">
+                              Record #{item.resource_id}
+                            </p>
+                          ) : null}
                         </td>
                         <td className="px-5 py-4">
                           <ResultBadge
                             statusCode={item.status_code}
                           />
                         </td>
-                        <td className="px-5 py-4 text-sm font-bold text-slate-600">
-                          {item.duration_ms} ms
-                        </td>
                       </tr>
                     ))
                   ) : (
                     <tr>
                       <td
-                        colSpan="6"
+                        colSpan="4"
                         className="px-6 py-16 text-center text-sm font-semibold text-slate-500"
                       >
                         No audit events match the selected filters.
@@ -1021,7 +1011,7 @@ function ResultBadge({ statusCode }) {
           : "bg-red-100 text-red-700"
       }`}
     >
-      {statusCode}
+      {success ? "Completed" : statusCode === 403 ? "Not allowed" : statusCode === 409 ? "Conflict" : "Failed"}
     </span>
   );
 }

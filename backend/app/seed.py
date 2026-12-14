@@ -1,9 +1,26 @@
-"""Academic data into the database."""
+"""Reference academic data that every SmartFace installation needs.
 
-from sqlalchemy import func, select
+``seed_reference_data`` is called automatically when the backend starts (see
+``app.schema.install_schema``). Every statement uses
+``INSERT ... ON CONFLICT DO NOTHING`` so seeding is idempotent and safe to run
+concurrently: existing rows are never duplicated or overwritten.
 
-from app.database import Base, SessionLocal, engine
-from app.models import Course, CurriculumCourse, Program, Semester
+It can also be run manually:
+
+    python -m app.seed
+"""
+
+from sqlalchemy import Connection, select
+from sqlalchemy.dialects.postgresql import insert
+
+from app.models import (
+    Course,
+    CurriculumCourse,
+    Program,
+    RecognitionSetting,
+    Semester,
+    SystemSetting,
+)
 
 
 PROGRAMS = [
@@ -64,97 +81,86 @@ BSCS_COURSES = [
 ]
 
 
-def seed_database() -> None:
-    """Create tables and insert academic data."""
+def seed_reference_data(connection: Connection) -> None:
+    """Insert missing reference rows inside the caller's transaction."""
 
-    Base.metadata.create_all(bind=engine)
+    connection.execute(
+        insert(Program)
+        .values([{"code": code, "name": name} for code, name in PROGRAMS])
+        .on_conflict_do_nothing(index_elements=["code"])
+    )
 
-    with SessionLocal() as database:
-        program_records: dict[str, Program] = {}
+    connection.execute(
+        insert(Semester)
+        .values([{"number": number} for number in range(1, 9)])
+        .on_conflict_do_nothing(index_elements=["number"])
+    )
 
-        for code, name in PROGRAMS:
-            program = database.scalar(
-                select(Program).where(Program.code == code)
-            )
-
-            if program is None:
-                program = Program(code=code, name=name)
-                database.add(program)
-                database.flush()
-
-            program_records[code] = program
-
-        semester_records: dict[int, Semester] = {}
-
-        for semester_number in range(1, 9):
-            semester = database.scalar(
-                select(Semester).where(
-                    Semester.number == semester_number
-                )
-            )
-
-            if semester is None:
-                semester = Semester(number=semester_number)
-                database.add(semester)
-                database.flush()
-
-            semester_records[semester_number] = semester
-
-        bscs_program = program_records["BSCS"]
-
-        for semester_number, course_code, course_name in BSCS_COURSES:
-            course = database.scalar(
-                select(Course).where(Course.code == course_code)
-            )
-
-            if course is None:
-                course = Course(
-                    code=course_code,
-                    name=course_name,
-                    is_provisional=True,
-                )
-                database.add(course)
-                database.flush()
-
-            semester = semester_records[semester_number]
-
-            curriculum_entry = database.scalar(
-                select(CurriculumCourse).where(
-                    CurriculumCourse.program_id == bscs_program.id,
-                    CurriculumCourse.semester_id == semester.id,
-                    CurriculumCourse.course_id == course.id,
-                )
-            )
-
-            if curriculum_entry is None:
-                database.add(
-                    CurriculumCourse(
-                        program_id=bscs_program.id,
-                        semester_id=semester.id,
-                        course_id=course.id,
-                        is_core=True,
-                    )
-                )
-
-        database.commit()
-
-        program_count = database.scalar(
-            select(func.count(Program.id))
+    connection.execute(
+        insert(Course)
+        .values(
+            [
+                {"code": code, "name": name, "is_provisional": True}
+                for _semester, code, name in BSCS_COURSES
+            ]
         )
+        .on_conflict_do_nothing(index_elements=["code"])
+    )
 
-        semester_count = database.scalar(
-            select(func.count(Semester.id))
+    program_ids = dict(connection.execute(select(Program.code, Program.id)).all())
+    semester_ids = dict(
+        connection.execute(select(Semester.number, Semester.id)).all()
+    )
+    course_ids = dict(connection.execute(select(Course.code, Course.id)).all())
+
+    connection.execute(
+        insert(CurriculumCourse)
+        .values(
+            [
+                {
+                    "program_id": program_ids["BSCS"],
+                    "semester_id": semester_ids[semester_number],
+                    "course_id": course_ids[code],
+                    "is_core": True,
+                }
+                for semester_number, code, _name in BSCS_COURSES
+            ]
         )
+        .on_conflict_do_nothing(constraint="uq_curriculum_course")
+    )
 
-        course_count = database.scalar(
-            select(func.count(Course.id))
+    # Singleton configuration rows. Creating them here means request
+    # handlers never need to "create on first read" (which would otherwise
+    # force a commit in the middle of an unrelated request).
+    connection.execute(
+        insert(RecognitionSetting)
+        .values(
+            id=1,
+            recognition_threshold=0.50,
+            ambiguity_margin=0.05,
+            is_calibrated=False,
         )
-
-        print("\nSmartFace academic database seeded successfully.")
-        print(f"Programs : {program_count}")
-        print(f"Semesters: {semester_count}")
-        print(f"Courses  : {course_count}")
+        .on_conflict_do_nothing(index_elements=["id"])
+    )
+    connection.execute(
+        insert(SystemSetting)
+        .values(
+            id=1,
+            institution_name="SmartFace University",
+            timezone_name="Asia/Karachi",
+            default_attendance_threshold=75.0,
+            backup_retention_count=10,
+            include_face_images_in_backup=False,
+        )
+        .on_conflict_do_nothing(index_elements=["id"])
+    )
 
 
 if __name__ == "__main__":
-    seed_database()
+    from app.schema import install_schema
+
+    report = install_schema()
+    print("SmartFace schema installed and reference data seeded.")
+    for key, values in report.items():
+        if values:
+            print(f"  {key}: {', '.join(values)}")

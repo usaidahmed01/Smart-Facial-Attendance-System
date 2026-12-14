@@ -284,6 +284,63 @@ def audit_resource(path: str) -> tuple[str | None, int | None]:
     return resource_type, resource_id
 
 
+AUDIT_DESCRIPTIONS: tuple[tuple[str, str, str], ...] = (
+    # (method, path regex, readable description)
+    ("POST", r"^/api/auth/logout$", "Signed out"),
+    ("PATCH", r"^/api/auth/password$", "Changed own password"),
+    ("POST", r"^/api/auth/users$", "Created a user account"),
+    ("PATCH", r"^/api/auth/users/\d+/status$", "Changed an account's active status"),
+    ("POST", r"^/api/students$", "Registered a student"),
+    ("PATCH", r"^/api/students/\d+$", "Updated student details"),
+    ("POST", r"^/api/students/\d+/courses/standard$", "Assigned standard courses to a student"),
+    ("POST", r"^/api/students/\d+/courses/additional$", "Assigned an additional course to a student"),
+    ("DELETE", r"^/api/students/\d+/courses/\d+$", "Removed a course from a student"),
+    ("POST", r"^/api/face-enrollment/\d+/samples$", "Captured a face enrollment photo"),
+    ("DELETE", r"^/api/face-enrollment/\d+$", "Reset a student's face enrollment"),
+    ("POST", r"^/api/attendance-sessions$", "Started an attendance session"),
+    ("POST", r"^/api/attendance-sessions/\d+/close$", "Closed an attendance session"),
+    ("POST", r"^/api/attendance-sessions/\d+/verification/start$", "Started a student check-in"),
+    ("POST", r"^/api/attendance-sessions/\d+/verification/[^/]+/frame$", "Processed a check-in camera frame"),
+    ("POST", r"^/api/attendance-reports/session/\d+/finalize-absentees$", "Finalized absent students"),
+    ("PATCH", r"^/api/attendance-reports/session/\d+/students/\d+$", "Corrected a student's attendance"),
+    ("POST", r"^/api/sections$", "Created a section"),
+    ("POST", r"^/api/academic-terms/active$", "Changed the active academic term"),
+    ("PATCH", r"^/api/system/settings$", "Updated system settings"),
+    ("POST", r"^/api/system/backups$", "Created a backup"),
+    ("DELETE", r"^/api/system/backups/[^/]+$", "Deleted a backup"),
+    ("POST", r"^/api/recognition-calibration/samples$", "Captured a recognition tuning sample"),
+    ("DELETE", r"^/api/recognition-calibration/samples$", "Cleared recognition tuning samples"),
+    ("PATCH", r"^/api/recognition-calibration/settings$", "Applied new recognition settings"),
+    ("POST", r"^/api/face-recognition/identify$", "Ran a face recognition test"),
+    ("POST", r"^/api/liveness/analyze$", "Ran a liveness test"),
+)
+
+
+# High-frequency camera calls that do not change stored data on their own.
+# Logging them would bury real administrative actions under hundreds of rows.
+AUDIT_SKIP_PATTERNS = (
+    re.compile(r"^/api/attendance-sessions/\d+/verification/[^/]+/frame$"),
+    re.compile(r"^/api/face-recognition/identify$"),
+    re.compile(r"^/api/liveness/analyze$"),
+)
+
+
+def should_audit(method: str, path: str) -> bool:
+    if method not in WRITE_METHODS:
+        return False
+    return not any(pattern.fullmatch(path) for pattern in AUDIT_SKIP_PATTERNS)
+
+
+def describe_audit_event(method: str, path: str) -> str:
+    for audit_method, pattern, description in AUDIT_DESCRIPTIONS:
+        if method == audit_method and re.fullmatch(pattern, path):
+            return description
+
+    resource_type, _resource_id = audit_resource(path)
+    readable = (resource_type or "record").replace("-", " ")
+    return f"{audit_action(method, path).capitalize()} {readable}"
+
+
 def save_audit_log(
     *,
     payload: dict[str, Any],
@@ -320,7 +377,7 @@ def save_audit_log(
                     status_code=status_code,
                     resource_type=resource_type,
                     resource_id=resource_id,
-                    description=f"{method} {path}",
+                    description=describe_audit_event(method, path),
                     ip_address=(
                         request.client.host
                         if request.client
@@ -428,7 +485,7 @@ async def enforce_authentication(request: Request, call_next):
     try:
         response = await call_next(request)
     except Exception:
-        if method in WRITE_METHODS:
+        if should_audit(method, path):
             save_audit_log(
                 payload=payload,
                 request=request,
@@ -442,7 +499,7 @@ async def enforce_authentication(request: Request, call_next):
             )
         raise
 
-    if method in WRITE_METHODS:
+    if should_audit(method, path):
         save_audit_log(
             payload=payload,
             request=request,

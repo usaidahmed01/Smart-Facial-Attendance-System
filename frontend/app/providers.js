@@ -1,5 +1,6 @@
 "use client";
 
+import AppShell from "./components/AppShell";
 import { AuthProvider } from "./components/AuthProvider";
 import { getApiUrl } from "./lib/api";
 
@@ -48,5 +49,9 @@ if (
 }
 
 export default function Providers({ children }) {
-  return <AuthProvider>{children}</AuthProvider>;
+  return (
+    <AuthProvider>
+      <AppShell>{children}</AppShell>
+    </AuthProvider>
+  );
 }

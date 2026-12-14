@@ -200,6 +200,7 @@ def get_student_course_enrollment(
             "id": student.id,
             "full_name": student.full_name,
             "seat_number": student.seat_number,
+            "email": student.email,
             "batch_year": student.batch_year,
             "program_code": program.code,
             "program_name": program.name,

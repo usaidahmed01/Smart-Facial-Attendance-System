@@ -534,7 +534,7 @@ async def capture_calibration_sample(
     if raw_embedding is None:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="ArcFace could not generate a calibration embedding.",
+            detail="The face could not be read clearly. Look straight at the camera and try again.",
         )
 
     embedding = normalize_embedding(raw_embedding)
@@ -683,7 +683,7 @@ def apply_recognition_settings(
     database: Session = Depends(get_db),
     teacher: AppUser = Depends(require_teacher),
 ):
-    settings = get_recognition_settings(database)
+    settings = get_recognition_settings(database, for_update=True)
     settings.recognition_threshold = round(payload.recognition_threshold, 4)
     settings.ambiguity_margin = round(payload.ambiguity_margin, 4)
     settings.is_calibrated = True

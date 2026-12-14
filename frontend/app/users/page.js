@@ -7,7 +7,7 @@ import UserMenu from "../components/UserMenu";
 import { useAuth } from "../components/AuthProvider";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 const initialForm = {
   full_name: "",
@@ -152,17 +152,17 @@ export default function UsersPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f4f7fb] text-slate-900">
+    <main className="min-h-screen text-slate-900">
       <Toast toast={toast} onClose={() => setToast(null)} />
 
-      <header className="border-b border-slate-200 bg-white">
+      <header className="page-header">
         <div className="mx-auto flex min-h-20 max-w-[1500px] items-center justify-between gap-4 px-5 md:px-8">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
+            <p className="eyebrow">
               Teacher Access
             </p>
             <h1 className="mt-1 text-xl font-black">
-              Teacher & Viewer Accounts
+              User Accounts
             </h1>
           </div>
           <div className="flex items-center gap-3">
@@ -178,7 +178,7 @@ export default function UsersPage() {
       </header>
 
       <div className="mx-auto max-w-[1500px] p-5 md:p-8">
-        <section className="rounded-[28px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/50 md:p-9">
+        <section className="rounded-[28px] hero p-7 text-white md:p-9">
           <p className="text-xs font-black uppercase tracking-[0.2em] text-red-100">
             Simple Two-Role Access
           </p>
@@ -186,7 +186,7 @@ export default function UsersPage() {
             Teachers operate SmartFace. Viewers safely review the results.
           </h2>
           <p className="mt-5 max-w-3xl text-sm leading-7 text-slate-200">
-            Viewer access is read-only at the API level. Creating,
+            Viewer accounts are fully read-only. Creating,
             editing, deleting, face enrollment, live attendance and
             corrections remain Teacher-only.
           </p>
@@ -199,8 +199,8 @@ export default function UsersPage() {
         </section>
 
         <section className="mt-6 grid gap-6 xl:grid-cols-[0.75fr_1.25fr]">
-          <article className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-7">
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
+          <article className="card p-6 md:p-7">
+            <p className="eyebrow">
               New Account
             </p>
             <h3 className="mt-2 text-2xl font-black">
@@ -277,16 +277,16 @@ export default function UsersPage() {
               <button
                 type="submit"
                 disabled={creating}
-                className="w-full rounded-xl bg-[#80161B] px-5 py-3 text-sm font-black text-white disabled:opacity-60"
+                className="w-full rounded-xl btn-primary px-5 py-3 text-sm font-black text-white disabled:opacity-60"
               >
                 {creating ? "Creating Account…" : "Create Account"}
               </button>
             </form>
           </article>
 
-          <article className="overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm">
+          <article className="card overflow-hidden">
             <div className="border-b border-slate-200 px-6 py-5">
-              <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
+              <p className="eyebrow">
                 Existing Accounts
               </p>
               <h3 className="mt-1 text-2xl font-black">

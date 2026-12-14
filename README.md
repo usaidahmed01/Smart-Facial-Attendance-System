@@ -142,6 +142,41 @@ final fast attendance workflow.
 
 ---
 
+## Attendance Rules (University of Karachi)
+
+SmartFace follows the University of Karachi semester rules (Admissions Prospectus 2025, "Important Semester Rules"):
+
+| Attendance in a course | Status shown | Meaning |
+|---|---|---|
+| 75% and above | **Eligible for exam** (90%+ is shown as *Excellent*) | Can sit the terminal examination |
+| 60% to under 75% | **Needs condonation** | Only the Dean can condone this, on the recommendation of the Course Coordinator and Chairperson |
+| Below 60% | **Detained** | Counts as failing the course |
+
+- The 75% minimum applies to **each course**, so the analytics show how many of a student's courses need condonation or are detained.
+- A student absent from every class for **15 consecutive days** is flagged, because KU rules cancel the admission of a student absent for 15 consecutive days without information.
+- The required percentage can be changed on the analytics page. The condonation floor stays at 60%.
+
+---
+
+## Database Integrity (ACID)
+
+Every SmartFace operation is ACID-compliant:
+
+- **Atomicity:** each request is one all-or-nothing transaction (for example, closing a session together with all of its absent records).
+- **Consistency:** 54 CHECK rules, 22 foreign keys and unique and partial-unique rules are enforced by PostgreSQL itself.
+- **Isolation:** row locks, advisory locks and `INSERT ... ON CONFLICT` prevent duplicate or contradictory attendance under concurrent use. Backups read one REPEATABLE READ snapshot.
+- **Durability:** `synchronous_commit = on`, fsync'd files and atomic file replacement.
+
+Details: [`database/ACID_COMPLIANCE.md`](database/ACID_COMPLIANCE.md). Proof:
+
+```powershell
+cd backend
+.\venv\Scripts\Activate.ps1
+python scripts\verify_acid.py
+```
+
+---
+
 ## Technology Stack
 
 ### Frontend
@@ -546,6 +581,12 @@ This opens separate backend and frontend terminals.
 PostgreSQL must already be running.
 
 ---
+
+## 10. Put It Online (Free Live Link)
+
+SmartFace can run online for free on Hugging Face Spaces, with the database on
+Neon. The `Dockerfile` and `deploy/` folder do the setup; follow
+[deploy/DEPLOY_HUGGINGFACE.md](deploy/DEPLOY_HUGGINGFACE.md) step by step.
 
 ## Expected Output
 

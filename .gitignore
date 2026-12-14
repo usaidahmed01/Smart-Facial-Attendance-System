@@ -5,6 +5,8 @@ frontend/out/
 
 # Backend
 backend/.venv/
+backend/venv/
+backend/storage/backups/
 **/__pycache__/
 *.pyc
 

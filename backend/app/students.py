@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.orm import Session
 
-from app.database import get_db
+from app.database import advisory_lock, get_db
 from app.models import (
     AcademicTerm,
     Program,
@@ -28,6 +28,35 @@ class ActiveTermPayload(BaseModel):
 
     year: int = Field(ge=2020, le=2100)
     term_number: int = Field(ge=1, le=2)
+
+
+class StudentUpdate(BaseModel):
+    """Editable student details. Seat number and section are permanent."""
+
+    full_name: str | None = Field(default=None, min_length=2, max_length=120)
+    email: str | None = Field(default=None, max_length=150)
+    status: str | None = Field(default=None, pattern="^(active|inactive)$")
+
+
+def normalize_email(email: str | None) -> str | None:
+    """Lowercase an optional email; blank values become ``None``."""
+
+    if email is None:
+        return None
+
+    normalized = email.strip().lower()
+
+    if not normalized:
+        return None
+
+    local, _, domain = normalized.partition("@")
+    if not local or "." not in domain or domain.startswith(".") or domain.endswith("."):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Enter a valid email address, for example name@university.edu.",
+        )
+
+    return normalized
 
 
 class StudentCreate(BaseModel):
@@ -139,9 +168,17 @@ def activate_academic_term(
         start_date = date(payload.year, 7, 1)
         end_date = date(payload.year, 11, 30)
 
+    # Isolation: term activation is serialized; together with the
+    # ux_academic_terms_single_active index this guarantees exactly one
+    # active term even if two teachers switch terms at the same moment.
+    advisory_lock(database, "academic-term-activation")
+
     database.execute(
-        update(AcademicTerm).values(is_active=False)
+        update(AcademicTerm)
+        .where(AcademicTerm.is_active.is_(True))
+        .values(is_active=False)
     )
+    database.flush()
 
     academic_term = database.scalar(
         select(AcademicTerm).where(
@@ -228,7 +265,7 @@ def create_student(
     batch_year = extract_batch_year(seat_number)
     program_code = payload.program_code.strip().upper()
     full_name = " ".join(payload.full_name.strip().split())
-    email = payload.email.strip().lower() if payload.email else None
+    email = normalize_email(payload.email)
 
     existing_student = database.scalar(
         select(Student).where(
@@ -506,4 +543,71 @@ def get_students(
             "registered_faces": registered_faces,
             "active_students": active_students,
         },
+    }
+
+
+def serialize_student_row(
+    student: Student,
+    section_name: str,
+    program_code: str,
+    semester_number: int,
+) -> dict[str, object]:
+    return {
+        "id": student.id,
+        "full_name": student.full_name,
+        "seat_number": student.seat_number,
+        "email": student.email,
+        "batch_year": student.batch_year,
+        "program_code": program_code,
+        "semester_number": semester_number,
+        "section_name": section_name,
+        "status": student.status,
+        "face_status": student.face_status,
+        "created_at": student.created_at.isoformat(),
+    }
+
+
+@router.patch("/students/{student_id}")
+def update_student(
+    student_id: int,
+    payload: StudentUpdate,
+    database: Session = Depends(get_db),
+):
+    """Update a student's name, email or active status."""
+
+    row = database.execute(
+        select(Student, Section.name, Program.code, Semester.number)
+        .join(Section, Section.id == Student.section_id)
+        .join(Program, Program.id == Section.program_id)
+        .join(Semester, Semester.id == Section.semester_id)
+        .where(Student.id == student_id)
+        .with_for_update(of=Student)
+    ).one_or_none()
+
+    if row is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Student was not found.",
+        )
+
+    student, section_name, program_code, semester_number = row
+    changes = payload.model_dump(exclude_unset=True)
+
+    if "full_name" in changes and payload.full_name is not None:
+        student.full_name = " ".join(payload.full_name.strip().split())
+
+    if "email" in changes:
+        student.email = normalize_email(payload.email)
+
+    if "status" in changes and payload.status is not None:
+        student.status = payload.status
+
+    database.commit()
+    database.refresh(student)
+
+    return {
+        "message": "Student details updated.",
+        "student": serialize_student_row(
+            student, section_name, program_code, semester_number
+        ),
     }

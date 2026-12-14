@@ -9,9 +9,10 @@ import {
   useState,
 } from "react";
 import Toast from "../components/Toast";
+import Logo from "../components/Logo";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+  process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
 const EMPTY_RESULT = {
   status: "idle",
@@ -354,12 +355,12 @@ export default function RecognitionPage() {
       scanning: {
         label: "Scanning",
         wrapper: "border-red-200 bg-red-50",
-        badge: "bg-red-100 text-cyan-700",
+        badge: "bg-red-100 text-brand-600",
       },
       verifying: {
         label: "Verifying",
         wrapper: "border-red-200 bg-red-50",
-        badge: "bg-red-100 text-cyan-700",
+        badge: "bg-red-100 text-brand-600",
       },
       verified: {
         label: "Identity Verified",
@@ -369,7 +370,7 @@ export default function RecognitionPage() {
       recognized: {
         label: "Potential Match",
         wrapper: "border-red-200 bg-red-50",
-        badge: "bg-red-100 text-cyan-700",
+        badge: "bg-red-100 text-brand-600",
       },
       unknown: {
         label: "Unknown Person",
@@ -408,7 +409,7 @@ export default function RecognitionPage() {
 
   if (isLoading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f4f7fb]">
+      <main className="flex min-h-screen items-center justify-center">
         <p className="text-sm font-semibold text-slate-500">
           Loading recognition workspace...
         </p>
@@ -417,16 +418,16 @@ export default function RecognitionPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f4f7fb] text-slate-900">
+    <main className="min-h-screen text-slate-900">
       <Toast toast={toast} onClose={closeToast} />
 
-      <header className="border-b border-slate-200 bg-white">
+      <header className="page-header">
         <div className="mx-auto flex min-h-20 max-w-[1500px] items-center justify-between gap-4 px-5 md:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+            <p className="eyebrow">
               SmartFace Administration
             </p>
-            <h1 className="mt-1 text-xl font-bold">Live Recognition Lab</h1>
+            <h1 className="mt-1 text-xl font-bold">Face Recognition Test</h1>
           </div>
 
           <div className="flex gap-3">
@@ -434,7 +435,7 @@ export default function RecognitionPage() {
               href="/liveness"
               className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-[#9B2C31] transition hover:bg-red-100"
             >
-              Liveness Lab
+              Liveness Test
             </Link>
             <Link
               href="/students"
@@ -444,7 +445,7 @@ export default function RecognitionPage() {
             </Link>
             <Link
               href="/"
-              className="rounded-xl bg-[#80161B] px-4 py-2.5 text-sm font-semibold text-white"
+              className="rounded-xl btn-primary px-4 py-2.5 text-sm font-semibold text-white"
             >
               Overview
             </Link>
@@ -453,17 +454,17 @@ export default function RecognitionPage() {
       </header>
 
       <div className="mx-auto max-w-[1500px] p-5 md:p-8">
-        <section className="overflow-hidden rounded-[28px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/60 md:p-10">
+        <section className="overflow-hidden rounded-[28px] hero p-7 text-white md:p-10">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-red-100">
-            Known vs Unknown Recognition
+            Face Recognition Test
           </p>
           <h2 className="mt-4 max-w-4xl text-3xl font-bold leading-tight md:text-5xl">
             Identify registered students from a live webcam feed.
           </h2>
           <p className="mt-5 max-w-3xl text-sm leading-7 text-slate-200 md:text-base">
-            This workspace tests identity matching and unknown-person rejection.
-            After recognition is stable, continue to the Liveness Lab for
-            active challenges and passive anti-spoofing.
+            Check that enrolled students are recognized and that people who are
+            not enrolled are rejected. Once this works well, try the Liveness
+            Test to confirm photos and screens are blocked.
           </p>
         </section>
 
@@ -482,19 +483,19 @@ export default function RecognitionPage() {
           />
         </section>
 
-        <section className="mt-7 rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
+        <section className="card mt-7 p-6 md:p-8">
           <div className="grid gap-4 md:grid-cols-3">
             <Rule number="01" text="Keep only one person inside the camera frame." />
             <Rule number="02" text="Look toward the camera and remain still while identity is confirmed." />
-            <Rule number="03" text="A similarity score is not a probability; weak and close results are rejected." />
+            <Rule number="03" text="The match score is not a percentage. Weak or too-close matches are rejected as Unknown." />
           </div>
         </section>
 
         <div className="mt-7 grid gap-7 xl:grid-cols-[1.45fr_0.85fr]">
-          <section className="overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm">
+          <section className="card overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-6 py-5">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+                <p className="eyebrow">
                   Camera Workspace
                 </p>
                 <h3 className="mt-2 text-xl font-bold">Live camera</h3>
@@ -506,7 +507,7 @@ export default function RecognitionPage() {
                     isRecognizing
                       ? "bg-emerald-100 text-emerald-700"
                       : isCameraRunning
-                        ? "bg-red-100 text-cyan-700"
+                        ? "bg-red-100 text-brand-600"
                         : "bg-slate-100 text-slate-600"
                   }`}
                 >
@@ -536,9 +537,7 @@ export default function RecognitionPage() {
               {!isCameraRunning ? (
                 <div className="absolute inset-0 flex items-center justify-center p-6 text-center">
                   <div>
-                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 text-2xl font-black text-white ring-1 ring-white/15">
-                      SF
-                    </div>
+                    <Logo size={64} className="mx-auto drop-shadow-sm" />
                     <p className="mt-4 font-bold text-white">Camera is not active</p>
                     <p className="mt-2 text-sm text-slate-400">
                       Start the camera to open the recognition workspace.
@@ -570,7 +569,7 @@ export default function RecognitionPage() {
                   type="button"
                   onClick={startRecognition}
                   disabled={!isCameraRunning || !engineStatus.ready}
-                  className="rounded-xl bg-[#80161B] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#5A0F13] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl btn-primary px-5 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Start Recognition
                 </button>
@@ -633,9 +632,9 @@ export default function RecognitionPage() {
 
               {displayResult.similarity !== null && displayResult.similarity !== undefined ? (
                 <div className="mt-5 grid grid-cols-2 gap-3">
-                  <Metric label="Similarity" value={displayResult.similarity.toFixed(4)} />
+                  <Metric label="Match score" value={displayResult.similarity.toFixed(4)} />
                   <Metric
-                    label="Threshold"
+                    label="Required score"
                     value={(displayResult.recognition_threshold ?? engineStatus.recognition_threshold).toFixed(2)}
                   />
                 </div>
@@ -648,10 +647,10 @@ export default function RecognitionPage() {
               ) : null}
             </section>
 
-            <section className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm">
+            <section className="card p-6">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+                  <p className="eyebrow">
                     Recent Matches
                   </p>
                   <h3 className="mt-2 text-xl font-bold">Verified in this session</h3>
@@ -676,7 +675,7 @@ export default function RecognitionPage() {
                         {match.student.full_name}
                       </p>
                       <p className="mt-1 text-xs text-slate-500">
-                        {match.student.seat_number} · similarity {match.similarity.toFixed(4)}
+                        {match.student.seat_number} · match {match.similarity.toFixed(4)}
                       </p>
                     </div>
                   ))

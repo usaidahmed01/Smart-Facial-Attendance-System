@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function NotFoundPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f7f4f4] p-5">
+    <main className="flex min-h-screen items-center justify-center p-5">
       <section className="w-full max-w-2xl rounded-[30px] border border-slate-200 bg-white p-8 text-center shadow-xl shadow-red-950/10 md:p-12">
         <p className="text-7xl font-black text-[#80161B]">
           404
@@ -18,7 +18,7 @@ export default function NotFoundPage() {
         </p>
         <Link
           href="/"
-          className="mt-8 inline-flex rounded-xl bg-[#80161B] px-5 py-3 text-sm font-black text-white"
+          className="mt-8 inline-flex rounded-xl btn-primary px-5 py-3 text-sm font-black text-white"
         >
           Return to Dashboard
         </Link>

@@ -2,13 +2,18 @@
 
 SmartFace uses PostgreSQL and SQLAlchemy.
 
-The backend automatically creates all imported tables through:
+On every start, the backend automatically (in one transaction, see `backend/app/schema.py`):
 
-```python
-Base.metadata.create_all(bind=engine)
-```
+1. creates any missing tables;
+2. adds any missing integrity rules (CHECK, UNIQUE and partial UNIQUE constraints) to an existing database;
+3. seeds the programs, semesters, BSCS curriculum and default settings.
 
-You only need to create an empty PostgreSQL database before starting FastAPI.
+You only need to create an empty PostgreSQL database before starting the backend.
+
+**ACID compliance:** see [`ACID_COMPLIANCE.md`](ACID_COMPLIANCE.md) for how SmartFace
+guarantees Atomicity, Consistency, Isolation and Durability, and run
+`python scripts\verify_acid.py` from the `backend` folder to prove it.
+The complete schema with every constraint is in [`smartface_schema.sql`](smartface_schema.sql).
 
 ## Option 1 — pgAdmin
 

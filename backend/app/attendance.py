@@ -12,7 +12,11 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.attendance_service import finalize_absent_records
+from app.attendance_service import (
+    finalize_absent_records,
+    insert_attendance_record,
+    lock_session,
+)
 from app.database import get_db
 from app.face_recognition import MAX_UPLOAD_BYTES, decode_upload, recognize_image
 from app.liveness import run_active_analysis
@@ -492,12 +496,15 @@ def close_attendance_session(
     payload: AttendanceSessionClose,
     database: Session = Depends(get_db),
 ):
-    session, _course, _section, _program, _semester = get_session_context(
-        database, session_id
-    )
+    # Exclusive lock: waits for attendance marks that are being written right
+    # now, and blocks new marks until the session is closed and committed.
+    session = lock_session(database, session_id)
 
     if session.status == "closed":
-        return {"message": "Attendance session is already closed."}
+        return {
+            "message": "Attendance session is already closed.",
+            "absent_records_created": 0,
+        }
 
     session.status = "closed"
     session.ended_at = utc_now()
@@ -507,11 +514,12 @@ def close_attendance_session(
         else None
     )
 
+    # Closing and creating absent records is ONE atomic transaction: either
+    # the session is closed with a complete roster, or nothing changes.
     absent_records_created = finalize_absent_records(
         database,
         session,
         finalized_at=session.ended_at,
-        commit=False,
     )
     database.commit()
 
@@ -525,7 +533,12 @@ def close_attendance_session(
             _verifications.pop(verification_id, None)
 
     return {
-        "message": "Attendance session closed and absentees finalized successfully.",
+        "message": (
+            "Session closed. "
+            f"{absent_records_created} student(s) were marked absent automatically."
+            if absent_records_created
+            else "Session closed. Every eligible student already has a record."
+        ),
         "absent_records_created": absent_records_created,
     }
 
@@ -716,18 +729,49 @@ async def process_attendance_frame(
                 active=active,
             )
 
-        existing_record = database.scalar(
-            select(AttendanceRecord).where(
-                AttendanceRecord.session_id == session.id,
-                AttendanceRecord.student_id == recognized_student_id,
+        # Shared lock: the session cannot be closed while this record is
+        # being written. Re-check the status *after* acquiring the lock,
+        # because the session may have been closed while the face was being
+        # analysed.
+        locked_session = lock_session(database, session.id, shared=True)
+        if locked_session.status != "active":
+            database.rollback()
+            with _verification_lock:
+                _verifications.pop(verification_id, None)
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This attendance session was closed before attendance could be marked.",
             )
+
+        # Atomic insert: if another camera frame already marked this student,
+        # the unique (session, student) key makes this a no-op.
+        attendance_record = insert_attendance_record(
+            database,
+            session_id=session.id,
+            student_id=recognized_student_id,
+            status_value="present",
+            method="face_head_movement",
+            recognition_similarity=float(recognition.get("similarity") or 0.0),
+            # Retain the existing database column as a successful liveness
+            # verification indicator for backward compatibility.
+            passive_real_score=1.0,
+            marked_at=utc_now(),
         )
 
-        if existing_record is not None:
+        if attendance_record is None:
+            database.rollback()
+            existing_record = database.scalar(
+                select(AttendanceRecord).where(
+                    AttendanceRecord.session_id == session.id,
+                    AttendanceRecord.student_id == recognized_student_id,
+                )
+            )
             attendance = {
-                "record_id": existing_record.id,
+                "record_id": existing_record.id if existing_record else None,
                 "status": "already_marked",
-                "marked_at": existing_record.marked_at.isoformat(),
+                "marked_at": (
+                    existing_record.marked_at.isoformat() if existing_record else None
+                ),
             }
             with _verification_lock:
                 _verifications.pop(verification_id, None)
@@ -740,20 +784,7 @@ async def process_attendance_frame(
                 attendance=attendance,
             )
 
-        attendance_record = AttendanceRecord(
-            session_id=session.id,
-            student_id=recognized_student_id,
-            status="present",
-            method="face_head_movement",
-            recognition_similarity=float(recognition.get("similarity") or 0.0),
-            # Retain the existing database column as a successful liveness
-            # verification indicator for backward compatibility.
-            passive_real_score=1.0,
-            marked_at=utc_now(),
-        )
-        database.add(attendance_record)
         database.commit()
-        database.refresh(attendance_record)
 
         attendance = {
             "record_id": attendance_record.id,
@@ -771,7 +802,7 @@ async def process_attendance_frame(
         return verification_response(
             verification,
             "attendance_marked",
-            "Identity and natural head movement verified. Attendance marked successfully.",
+            "Identity and head movement verified. Attendance marked successfully.",
             recognition=recognition,
             active=active,
             attendance=attendance,

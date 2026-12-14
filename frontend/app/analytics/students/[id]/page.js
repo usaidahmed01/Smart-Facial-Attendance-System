@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import Toast from "../../../components/Toast";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
 const statusMeta = {
   excellent: {
@@ -13,15 +13,15 @@ const statusMeta = {
     className: "bg-emerald-100 text-emerald-700 ring-emerald-200",
   },
   on_track: {
-    label: "On Track",
-    className: "bg-red-100 text-cyan-700 ring-red-200",
+    label: "Eligible for exam",
+    className: "bg-sky-100 text-sky-700 ring-sky-200",
   },
   warning: {
-    label: "Warning",
+    label: "Needs condonation",
     className: "bg-amber-100 text-amber-700 ring-amber-200",
   },
   critical: {
-    label: "Critical",
+    label: "Detained",
     className: "bg-red-100 text-red-700 ring-red-200",
   },
 };
@@ -68,8 +68,8 @@ export default function StudentAttendanceAnalyticsPage() {
 
   if (loading && !data) {
     return (
-      <main className="min-h-screen bg-[#f4f7fb] p-6">
-        <div className="mx-auto max-w-6xl rounded-[24px] border border-slate-200 bg-white p-12 text-center text-sm font-semibold text-slate-500">
+      <main className="min-h-screen p-6">
+        <div className="card mx-auto max-w-6xl p-12 text-center text-sm font-semibold text-slate-500">
           Loading student attendance analytics…
         </div>
       </main>
@@ -78,13 +78,13 @@ export default function StudentAttendanceAnalyticsPage() {
 
   if (!data) {
     return (
-      <main className="min-h-screen bg-[#f4f7fb] p-6">
+      <main className="min-h-screen p-6">
         <Toast toast={toast} onClose={() => setToast(null)} />
         <div className="mx-auto max-w-6xl rounded-[24px] border border-red-200 bg-red-50 p-8">
           <h1 className="text-xl font-bold text-red-800">Student unavailable</h1>
           <Link
             href="/analytics"
-            className="mt-5 inline-flex rounded-xl bg-[#80161B] px-4 py-2.5 text-sm font-bold text-white"
+            className="mt-5 inline-flex rounded-xl btn-primary px-4 py-2.5 text-sm font-bold text-white"
           >
             Back to Analytics
           </Link>
@@ -97,13 +97,13 @@ export default function StudentAttendanceAnalyticsPage() {
   const overall = data.overall;
 
   return (
-    <main className="min-h-screen bg-[#f4f7fb] text-slate-900">
+    <main className="min-h-screen text-slate-900">
       <Toast toast={toast} onClose={() => setToast(null)} />
 
-      <header className="border-b border-slate-200 bg-white/95">
+      <header className="page-header">
         <div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-4 px-5 py-5 md:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+            <p className="eyebrow">
               Student Attendance Intelligence
             </p>
             <h1 className="mt-1 text-2xl font-bold">{student.full_name}</h1>
@@ -118,7 +118,7 @@ export default function StudentAttendanceAnalyticsPage() {
             </Link>
             <Link
               href="/reports"
-              className="rounded-xl bg-[#80161B] px-4 py-2.5 text-sm font-bold text-white"
+              className="rounded-xl btn-primary px-4 py-2.5 text-sm font-bold text-white"
             >
               Attendance Reports
             </Link>
@@ -127,7 +127,7 @@ export default function StudentAttendanceAnalyticsPage() {
       </header>
 
       <div className="mx-auto max-w-[1500px] px-5 py-7 md:px-8">
-        <section className="rounded-[28px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/50 md:p-9">
+        <section className="rounded-[28px] hero p-7 text-white md:p-9">
           <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
             <div>
               <p className="text-sm font-semibold text-red-100">
@@ -143,7 +143,7 @@ export default function StudentAttendanceAnalyticsPage() {
             </div>
 
             <label className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/15">
-              <span className="block text-xs font-bold uppercase tracking-[0.12em] text-red-100">
+              <span className="block eyebrow eyebrow-light">
                 Required attendance
               </span>
               <div className="mt-2 flex items-center gap-2">
@@ -192,8 +192,8 @@ export default function StudentAttendanceAnalyticsPage() {
         </section>
 
         <section className="mt-6 grid gap-6 xl:grid-cols-[0.65fr_1.35fr]">
-          <article className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+          <article className="card p-6">
+            <p className="eyebrow">
               Current Standing
             </p>
             <h3 className="mt-2 text-xl font-bold">Attendance status</h3>
@@ -215,16 +215,46 @@ export default function StudentAttendanceAnalyticsPage() {
               <span>100%</span>
             </div>
 
+            {overall.long_absence_alert ? (
+              <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-800">
+                <strong>
+                  Absent from every class for{" "}
+                  {overall.longest_absence_streak_days} days in a row.
+                </strong>{" "}
+                Under University of Karachi rules, 15 consecutive days of
+                absence without information cancels admission.
+                {overall.current_absence_streak_days > 0
+                  ? ` The student has been absent since ${overall.current_absence_streak_start}.`
+                  : ""}
+              </div>
+            ) : null}
+
+            {overall.courses_detained > 0 || overall.courses_condonable > 0 ? (
+              <p className="mt-4 text-sm font-semibold text-slate-700">
+                {overall.courses_detained > 0
+                  ? `Detained in ${overall.courses_detained} course(s). `
+                  : ""}
+                {overall.courses_condonable > 0
+                  ? `${overall.courses_condonable} course(s) need the Dean's condonation.`
+                  : ""}
+              </p>
+            ) : null}
+
             <p className="mt-6 text-sm leading-6 text-slate-500">
+              University of Karachi requires {threshold}% in each course. The
+              Dean can condone down to 60%; below that the student is detained.
+            </p>
+
+            <p className="mt-3 text-sm leading-6 text-slate-500">
               {overall.sessions_needed_to_recover > 0
                 ? `The student needs at least ${overall.sessions_needed_to_recover} consecutive future present session(s) to reach the selected requirement, assuming no additional absence.`
                 : "The student currently meets the selected attendance requirement."}
             </p>
           </article>
 
-          <article className="rounded-[24px] border border-slate-200 bg-white shadow-sm">
+          <article className="card">
             <div className="border-b border-slate-100 px-6 py-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+              <p className="eyebrow">
                 Course Breakdown
               </p>
               <h3 className="mt-1 text-xl font-bold">
@@ -291,9 +321,9 @@ export default function StudentAttendanceAnalyticsPage() {
           </article>
         </section>
 
-        <section className="mt-6 rounded-[24px] border border-slate-200 bg-white shadow-sm">
+        <section className="card mt-6">
           <div className="border-b border-slate-100 px-6 py-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+            <p className="eyebrow">
               Attendance History
             </p>
             <h3 className="mt-1 text-xl font-bold">Recent closed sessions</h3>

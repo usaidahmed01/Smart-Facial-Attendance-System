@@ -173,7 +173,7 @@ export default function UserMenu({ compact = false }) {
                       onClick={() => setOpen(false)}
                       className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                     >
-                      Teacher & Viewer Accounts
+                      User Accounts
                     </Link>
 
                     <Link
@@ -181,7 +181,7 @@ export default function UserMenu({ compact = false }) {
                       onClick={() => setOpen(false)}
                       className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                     >
-                      System Center
+                      Settings & Backups
                     </Link>
 
                     <Link
@@ -189,7 +189,7 @@ export default function UserMenu({ compact = false }) {
                       onClick={() => setOpen(false)}
                       className="block rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                     >
-                      QA Diagnostics
+                      System Health
                     </Link>
                   </>
                 ) : null}
@@ -233,7 +233,7 @@ export default function UserMenu({ compact = false }) {
             <span className="block max-w-40 truncate text-sm font-bold text-slate-800">
               {user.full_name}
             </span>
-            <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-[#9B2C31]">
+            <span className="block text-[10px] eyebrow">
               {user.role}
             </span>
           </span>

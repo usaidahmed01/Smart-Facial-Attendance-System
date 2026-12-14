@@ -1,10 +1,29 @@
+"""SmartFace FastAPI application entry point."""
+
+from __future__ import annotations
+
+import logging
+import os
+from contextlib import asynccontextmanager
+
 from fastapi import Depends, FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.database import Base, engine, get_db
+from app.attendance import router as attendance_router
+from app.attendance_analytics import router as attendance_analytics_router
+from app.attendance_reports import router as attendance_reports_router
+from app.auth import router as auth_router
+from app.auth_security import enforce_authentication
+from app.database import get_db
+from app.diagnostics import router as diagnostics_router
+from app.enrollments import router as enrollments_router
+from app.error_handling import register_error_handlers, request_context_middleware
+from app.face_enrollment import router as face_enrollment_router
+from app.face_recognition import router as face_recognition_router
+from app.liveness import router as liveness_router
 from app.models import (
     AcademicTerm,
     Course,
@@ -12,66 +31,58 @@ from app.models import (
     Program,
     Section,
     Semester,
-    Student,
-    StudentCourseEnrollment,
-    FaceProfile,
-    FaceSample,
-    AttendanceRecord,
-    AttendanceSession,
-    AttendanceCorrectionLog,
-    AppUser,
-    RecognitionCalibrationSample,
-    RecognitionSetting,
-    AuditLog,
-    SystemSetting,
 )
-from app.students import router as students_router
-from app.enrollments import router as enrollments_router
-from app.face_enrollment import router as face_enrollment_router
-from app.face_recognition import router as face_recognition_router
-from app.liveness import router as liveness_router
-from app.attendance import router as attendance_router
-from app.attendance_reports import router as attendance_reports_router
-from app.attendance_analytics import router as attendance_analytics_router
-from app.auth import router as auth_router
 from app.recognition_calibration import router as recognition_calibration_router
+from app.schema import install_schema
+from app.students import router as students_router
 from app.system_management import router as system_management_router
-from app.diagnostics import router as diagnostics_router
 
 
+logging.basicConfig(level=logging.INFO, format="%(levelname)s:     %(name)s - %(message)s")
+logger = logging.getLogger("smartface")
+
+APP_VERSION = "0.3.0"
 
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Install/upgrade the schema and seed reference data before serving."""
 
-from app.auth_security import enforce_authentication
-from app.error_handling import request_context_middleware
+    report = install_schema()
+    for key, values in report.items():
+        if values:
+            logger.info("Schema %s: %s", key.replace("_", " "), ", ".join(values))
+    logger.info("Database schema verified and reference data ready.")
+    yield
 
 
-
-
-
-
-
-Base.metadata.create_all(bind=engine)
+def frontend_origins() -> list[str]:
+    configured = os.getenv(
+        "SMARTFACE_FRONTEND_ORIGINS",
+        "http://localhost:3000,http://127.0.0.1:3000",
+    )
+    return [origin.strip().rstrip("/") for origin in configured.split(",") if origin.strip()]
 
 
 app = FastAPI(
     title="SmartFace API",
     description="Backend API for the SmartFace facial attendance system.",
-    version="0.2.0",
+    version=APP_VERSION,
+    lifespan=lifespan,
 )
+
+register_error_handlers(app)
 
 app.middleware("http")(enforce_authentication)
 app.middleware("http")(request_context_middleware)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-    ],
+    allow_origins=frontend_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Request-ID"],
 )
 
 app.include_router(students_router)
@@ -88,12 +99,6 @@ app.include_router(system_management_router)
 app.include_router(diagnostics_router)
 
 
-
-
-
-
-
-
 class SectionCreate(BaseModel):
     """Data required to create a university section."""
 
@@ -106,7 +111,7 @@ class SectionCreate(BaseModel):
 def root():
     return {
         "application": "SmartFace API",
-        "version": "0.2.0",
+        "version": APP_VERSION,
         "status": "running",
     }
 
@@ -116,7 +121,7 @@ def health_check():
     return {
         "status": "online",
         "service": "SmartFace API",
-        "version": "0.2.0",
+        "version": APP_VERSION,
         "database": "configured",
     }
 

@@ -11,7 +11,7 @@ import {
 import Toast from "../../components/Toast";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+  process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
 async function readResponse(response) {
   const data = await response.json().catch(() => null);
@@ -48,6 +48,12 @@ export default function StudentCoursePage() {
   const [isAddingCourse, setIsAddingCourse] = useState(false);
   const [removingEnrollmentId, setRemovingEnrollmentId] = useState(null);
   const [toast, setToast] = useState(null);
+  const [detailsForm, setDetailsForm] = useState({
+    full_name: "",
+    email: "",
+    status: "active",
+  });
+  const [isSavingDetails, setIsSavingDetails] = useState(false);
 
   const showToast = useCallback((type, message, title) => {
     setToast({ type, message, title });
@@ -70,6 +76,13 @@ export default function StudentCoursePage() {
 
       const responseData = await readResponse(response);
       setData(responseData);
+      if (responseData?.student) {
+        setDetailsForm({
+          full_name: responseData.student.full_name || "",
+          email: responseData.student.email || "",
+          status: responseData.student.status || "active",
+        });
+      }
 
       const availableCourses = responseData.catalog.filter(
         (course) => !course.is_enrolled,
@@ -117,6 +130,43 @@ export default function StudentCoursePage() {
       return groups;
     }, {});
   }, [availableAdditionalCourses]);
+
+  const detailsChanged =
+    data.student &&
+    (detailsForm.full_name.trim() !== data.student.full_name ||
+      (detailsForm.email.trim() || "") !== (data.student.email || "") ||
+      detailsForm.status !== data.student.status);
+
+  async function saveStudentDetails(event) {
+    event.preventDefault();
+
+    if (detailsForm.status === "inactive" && data.student.status !== "inactive") {
+      const confirmed = window.confirm(
+        `Mark ${data.student.full_name} as inactive? Inactive students are left out of new attendance sessions. Their past records are kept.`,
+      );
+      if (!confirmed) return;
+    }
+
+    setIsSavingDetails(true);
+    try {
+      const response = await fetch(`${API_URL}/api/students/${studentId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          full_name: detailsForm.full_name,
+          email: detailsForm.email.trim() || null,
+          status: detailsForm.status,
+        }),
+      });
+      const payload = await readResponse(response);
+      showToast("success", payload.message, "Saved");
+      await loadEnrollmentData();
+    } catch (requestError) {
+      showToast("error", requestError.message, "Not saved");
+    } finally {
+      setIsSavingDetails(false);
+    }
+  }
 
   async function assignStandardCurriculum() {
     try {
@@ -202,7 +252,7 @@ export default function StudentCoursePage() {
 
   if (isLoading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f4f7fb]">
+      <main className="flex min-h-screen items-center justify-center">
         <p className="text-sm font-semibold text-slate-500">
           Loading student course information...
         </p>
@@ -212,7 +262,7 @@ export default function StudentCoursePage() {
 
   if (!data.student) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f4f7fb]">
+      <main className="flex min-h-screen items-center justify-center">
         <Toast toast={toast} onClose={closeToast} />
         <div className="text-center">
           <p className="font-bold text-slate-900">
@@ -230,13 +280,13 @@ export default function StudentCoursePage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f4f7fb] text-slate-900">
+    <main className="min-h-screen text-slate-900">
       <Toast toast={toast} onClose={closeToast} />
 
-      <header className="border-b border-slate-200 bg-white">
+      <header className="page-header">
         <div className="mx-auto flex min-h-20 max-w-[1500px] items-center justify-between gap-4 px-5 md:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+            <p className="eyebrow">
               SmartFace Administration
             </p>
             <h1 className="mt-1 text-xl font-bold">
@@ -253,7 +303,7 @@ export default function StudentCoursePage() {
             </Link>
             <Link
               href="/"
-              className="rounded-xl bg-[#80161B] px-4 py-2.5 text-sm font-semibold text-white"
+              className="rounded-xl btn-primary px-4 py-2.5 text-sm font-semibold text-white"
             >
               Overview
             </Link>
@@ -262,7 +312,7 @@ export default function StudentCoursePage() {
       </header>
 
       <div className="mx-auto max-w-[1500px] p-5 md:p-8">
-        <section className="overflow-hidden rounded-[28px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/60 md:p-10">
+        <section className="overflow-hidden rounded-[28px] hero p-7 text-white md:p-10">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-red-100">
             Student Academic Profile
           </p>
@@ -285,6 +335,88 @@ export default function StudentCoursePage() {
           </div>
         </section>
 
+        <section className="card mt-7 p-6 md:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="eyebrow">
+                Student Details
+              </p>
+              <h3 className="mt-2 text-2xl font-bold">Name, email and status</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-500">
+                The seat number and section are permanent. Inactive students
+                are left out of new attendance sessions.
+              </p>
+            </div>
+            <span
+              className={`rounded-full px-3 py-1.5 text-xs font-bold ring-1 ${
+                data.student.status === "active"
+                  ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
+                  : "bg-slate-100 text-slate-600 ring-slate-200"
+              }`}
+            >
+              {data.student.status === "active" ? "Active" : "Inactive"}
+            </span>
+          </div>
+
+          <form
+            onSubmit={saveStudentDetails}
+            className="mt-6 grid gap-4 md:grid-cols-[1.2fr_1.2fr_0.8fr_auto] md:items-end"
+          >
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                Full name
+              </span>
+              <input
+                value={detailsForm.full_name}
+                onChange={(event) =>
+                  setDetailsForm((current) => ({ ...current, full_name: event.target.value }))
+                }
+                required
+                minLength={2}
+                maxLength={120}
+                className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#9B2C31]"
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                Email (optional)
+              </span>
+              <input
+                type="email"
+                value={detailsForm.email}
+                onChange={(event) =>
+                  setDetailsForm((current) => ({ ...current, email: event.target.value }))
+                }
+                maxLength={150}
+                placeholder="student@university.edu"
+                className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-[#9B2C31]"
+              />
+            </label>
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                Status
+              </span>
+              <select
+                value={detailsForm.status}
+                onChange={(event) =>
+                  setDetailsForm((current) => ({ ...current, status: event.target.value }))
+                }
+                className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#9B2C31]"
+              >
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </label>
+            <button
+              type="submit"
+              disabled={!detailsChanged || isSavingDetails}
+              className="rounded-xl btn-primary px-5 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isSavingDetails ? "Saving..." : "Save changes"}
+            </button>
+          </form>
+        </section>
+
         <section className="mt-7 grid gap-4 sm:grid-cols-3">
           <SummaryCard
             label="Standard Curriculum"
@@ -301,10 +433,10 @@ export default function StudentCoursePage() {
         </section>
 
         <div className="mt-7 grid gap-7 xl:grid-cols-[1.3fr_0.8fr]">
-          <section className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
+          <section className="card p-6 md:p-8">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+                <p className="eyebrow">
                   Standard Curriculum
                 </p>
                 <h3 className="mt-2 text-2xl font-bold">
@@ -320,7 +452,7 @@ export default function StudentCoursePage() {
                 type="button"
                 onClick={assignStandardCurriculum}
                 disabled={isAssigningStandard}
-                className="rounded-xl bg-[#80161B] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#5A0F13] disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-xl btn-primary px-5 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isAssigningStandard
                   ? "Assigning..."
@@ -339,7 +471,7 @@ export default function StudentCoursePage() {
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <span className="rounded-lg bg-[#80161B] px-3 py-1.5 text-xs font-bold text-white">
+                    <span className="rounded-lg btn-primary px-3 py-1.5 text-xs font-bold text-white">
                       {course.code}
                     </span>
                     <span
@@ -364,8 +496,8 @@ export default function StudentCoursePage() {
             </div>
           </section>
 
-          <section className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+          <section className="card p-6 md:p-8">
+            <p className="eyebrow">
               Flexible Enrollment
             </p>
             <h3 className="mt-2 text-2xl font-bold">
@@ -434,10 +566,10 @@ export default function StudentCoursePage() {
           </section>
         </div>
 
-        <section className="mt-7 rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
+        <section className="card mt-7 p-6 md:p-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+              <p className="eyebrow">
                 Current Enrollments
               </p>
               <h3 className="mt-2 text-2xl font-bold">Assigned courses</h3>
@@ -454,7 +586,7 @@ export default function StudentCoursePage() {
                 className="rounded-2xl border border-slate-200 bg-slate-50 p-5"
               >
                 <div className="flex items-start justify-between gap-4">
-                  <span className="rounded-lg bg-[#80161B] px-3 py-1.5 text-xs font-bold text-white">
+                  <span className="rounded-lg btn-primary px-3 py-1.5 text-xs font-bold text-white">
                     {enrollment.code}
                   </span>
                   <span

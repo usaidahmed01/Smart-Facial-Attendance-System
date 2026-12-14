@@ -9,9 +9,10 @@ import {
   useState,
 } from "react";
 import Toast from "../components/Toast";
+import Logo from "../components/Logo";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+  process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
 const IDENTITY_CONFIRMATION_FRAMES = 3;
 const ACTION_CONFIRMATION_FRAMES = 2;
@@ -502,7 +503,7 @@ export default function LivenessPage() {
   const appearance = useMemo(() => {
     const map = {
       idle: ["Ready", "border-slate-200 bg-slate-50", "bg-slate-200 text-slate-700"],
-      identity: ["Confirming Identity", "border-red-200 bg-red-50", "bg-red-100 text-cyan-700"],
+      identity: ["Confirming Identity", "border-red-200 bg-red-50", "bg-red-100 text-brand-600"],
       challenge: ["Active Challenge", "border-indigo-200 bg-indigo-50", "bg-indigo-100 text-indigo-700"],
       passive: ["Passive Check", "border-amber-200 bg-amber-50", "bg-amber-100 text-amber-700"],
       verified: ["Liveness Verified", "border-emerald-200 bg-emerald-50", "bg-emerald-100 text-emerald-700"],
@@ -513,7 +514,7 @@ export default function LivenessPage() {
 
   if (isLoading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f4f7fb]">
+      <main className="flex min-h-screen items-center justify-center">
         <p className="text-sm font-semibold text-slate-500">
           Loading liveness workspace...
         </p>
@@ -522,27 +523,27 @@ export default function LivenessPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f4f7fb] text-slate-900">
+    <main className="min-h-screen text-slate-900">
       <Toast toast={toast} onClose={closeToast} />
 
-      <header className="border-b border-slate-200 bg-white">
+      <header className="page-header">
         <div className="mx-auto flex min-h-20 max-w-[1500px] items-center justify-between gap-4 px-5 md:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+            <p className="eyebrow">
               SmartFace Administration
             </p>
-            <h1 className="mt-1 text-xl font-bold">Liveness Verification Lab</h1>
+            <h1 className="mt-1 text-xl font-bold">Liveness Test</h1>
           </div>
           <div className="flex gap-3">
             <Link
               href="/recognition"
               className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-[#9B2C31] hover:text-[#9B2C31]"
             >
-              Recognition Lab
+              Face Recognition Test
             </Link>
             <Link
               href="/"
-              className="rounded-xl bg-[#80161B] px-4 py-2.5 text-sm font-semibold text-white"
+              className="rounded-xl btn-primary px-4 py-2.5 text-sm font-semibold text-white"
             >
               Overview
             </Link>
@@ -551,17 +552,17 @@ export default function LivenessPage() {
       </header>
 
       <div className="mx-auto max-w-[1500px] p-5 md:p-8">
-        <section className="overflow-hidden rounded-[28px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/60 md:p-10">
+        <section className="overflow-hidden rounded-[28px] hero p-7 text-white md:p-10">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-red-100">
-            Identity + Active + Passive Verification
+            Liveness Test
           </p>
           <h2 className="mt-4 max-w-4xl text-3xl font-bold leading-tight md:text-5xl">
             Confirm that a recognized student is physically present.
           </h2>
           <p className="mt-5 max-w-3xl text-sm leading-7 text-slate-200 md:text-base">
-            SmartFace maintains the same ArcFace identity, requests two random
-            facial actions and then runs MiniFASNet passive anti-spoofing on the
-            final live frame.
+            SmartFace keeps track of the same student, asks for two random
+            facial actions such as a blink or smile, then checks the final
+            frame to make sure it is not a photo or a screen.
           </p>
         </section>
 
@@ -571,47 +572,47 @@ export default function LivenessPage() {
             value={recognitionStatus.registered_profiles}
           />
           <SummaryCard
-            label="Active Liveness"
+            label="Facial Action Check"
             value={status.active_model_ready ? "Ready" : "Missing"}
           />
           <SummaryCard
-            label="Passive Anti-Spoofing"
+            label="Photo / Screen Check"
             value={status.passive_models_ready ? "Ready" : "Missing"}
           />
         </section>
 
         {!status.ready ? (
           <section className="mt-7 rounded-[24px] border border-amber-200 bg-amber-50 p-6">
-            <p className="font-bold text-amber-900">Liveness models are not ready</p>
+            <p className="font-bold text-amber-900">Liveness checking is not installed yet</p>
             <p className="mt-2 text-sm leading-6 text-amber-800">
-              Run <code>backend\scripts\setup_liveness_models.ps1</code> and
-              restart the backend. Missing: {status.missing_files.join(", ")}.
+              Ask your administrator to run the AI model setup and restart
+              SmartFace. System Health shows exactly what is missing.
             </p>
           </section>
         ) : null}
 
-        <section className="mt-7 rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+        <section className="card mt-7 p-6 md:p-8">
+          <p className="eyebrow">
             Verification Rules
           </p>
           <div className="mt-5 grid gap-4 md:grid-cols-3">
             <Rule number="01" text="Only one registered student may remain inside the camera frame." />
             <Rule number="02" text="Complete the requested actions naturally without leaving the frame." />
-            <Rule number="03" text="A photo or screen must fail either the random action sequence or passive anti-spoofing." />
+            <Rule number="03" text="A photo or screen fails either the random actions or the final photo/screen check." />
           </div>
         </section>
 
         <div className="mt-7 grid gap-7 xl:grid-cols-[1.4fr_0.9fr]">
-          <section className="overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm">
+          <section className="card overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-6 py-5">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+                <p className="eyebrow">
                   Camera Workspace
                 </p>
                 <h3 className="mt-2 text-xl font-bold">Live verification camera</h3>
               </div>
               <div className="flex gap-2">
-                <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${isCameraRunning ? "bg-red-100 text-cyan-700" : "bg-slate-100 text-slate-600"}`}>
+                <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${isCameraRunning ? "bg-red-100 text-brand-600" : "bg-slate-100 text-slate-600"}`}>
                   {isCameraRunning ? "Camera Active" : "Camera Off"}
                 </span>
                 {isAnalyzing ? (
@@ -627,9 +628,7 @@ export default function LivenessPage() {
               {!isCameraRunning ? (
                 <div className="absolute inset-0 flex items-center justify-center p-6 text-center">
                   <div>
-                    <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 text-2xl font-black text-white ring-1 ring-white/15">
-                      SF
-                    </div>
+                    <Logo size={64} className="mx-auto drop-shadow-sm" />
                     <p className="mt-4 font-bold text-white">Camera is not active</p>
                     <p className="mt-2 text-sm text-slate-400">
                       Start the camera before beginning liveness verification.
@@ -658,7 +657,7 @@ export default function LivenessPage() {
                   type="button"
                   onClick={startVerification}
                   disabled={!isCameraRunning || !status.ready || !recognitionStatus.ready}
-                  className="rounded-xl bg-[#80161B] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#5A0F13] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl btn-primary px-5 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {stage === "verified" || stage === "failed"
                     ? "Run Verification Again"
@@ -723,7 +722,7 @@ export default function LivenessPage() {
 
               {stage === "passive" ? (
                 <p className="mt-4 text-sm leading-6 text-slate-600">
-                  Active actions passed. MiniFASNet is now checking the final camera frame for photo or screen presentation artifacts.
+                  Facial actions passed. Now checking the final camera frame to make sure it is not a photo or a screen.
                 </p>
               ) : null}
 
@@ -755,8 +754,8 @@ export default function LivenessPage() {
               ) : null}
             </section>
 
-            <section className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+            <section className="card p-6">
+              <p className="eyebrow">
                 Challenge Sequence
               </p>
               <div className="mt-5 space-y-3">
@@ -798,15 +797,15 @@ export default function LivenessPage() {
             </section>
 
             {latestResult?.active?.face_found ? (
-              <section className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+              <section className="card p-6">
+                <p className="eyebrow">
                   Live Movement Metrics
                 </p>
                 <div className="mt-5 grid grid-cols-2 gap-3">
                   <Metric label="Blink" value={latestResult.active.blink_score?.toFixed(3)} />
                   <Metric label="Smile" value={latestResult.active.smile_score?.toFixed(3)} />
                   <Metric label="Mouth open" value={latestResult.active.mouth_open_score?.toFixed(3)} />
-                  <Metric label="Yaw" value={`${latestResult.active.yaw_degrees?.toFixed(1)}°`} />
+                  <Metric label="Head turn" value={`${latestResult.active.yaw_degrees?.toFixed(1)}°`} />
                 </div>
               </section>
             ) : null}

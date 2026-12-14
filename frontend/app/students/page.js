@@ -12,7 +12,7 @@ import UserMenu from "../components/UserMenu";
 import { useAuth } from "../components/AuthProvider";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+  process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
 const initialForm = {
   full_name: "",
@@ -412,13 +412,13 @@ export default function StudentsPage() {
   }, [students.page, students.total_pages]);
 
   return (
-    <main className="min-h-screen bg-[#f4f7fb] text-slate-900">
+    <main className="min-h-screen text-slate-900">
       <Toast toast={toast} onClose={closeToast} />
 
-      <header className="border-b border-slate-200 bg-white">
+      <header className="page-header">
         <div className="mx-auto flex min-h-20 max-w-[1500px] items-center justify-between gap-4 px-5 md:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+            <p className="eyebrow">
               SmartFace Administration
             </p>
             <h1 className="mt-1 text-xl font-bold">Student Management</h1>
@@ -430,12 +430,12 @@ export default function StudentsPage() {
                 href="/academic"
                 className="hidden rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-[#9B2C31] hover:text-[#9B2C31] sm:inline-flex"
               >
-                Academic Setup
+                Courses & Sections
               </Link>
             ) : null}
             <Link
               href="/"
-              className="hidden rounded-xl bg-[#80161B] px-4 py-2.5 text-sm font-semibold text-white sm:inline-flex"
+              className="hidden rounded-xl btn-primary px-4 py-2.5 text-sm font-semibold text-white sm:inline-flex"
             >
               Overview
             </Link>
@@ -445,7 +445,7 @@ export default function StudentsPage() {
       </header>
 
       <div className="mx-auto max-w-[1500px] p-5 md:p-8">
-        <section className="rounded-[28px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/60 md:p-10">
+        <section className="rounded-[28px] hero p-7 text-white md:p-10">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-red-100">
             {isTeacher ? "One-Time Student Registration" : "Read-Only Student Directory"}
           </p>
@@ -456,24 +456,24 @@ export default function StudentsPage() {
           </h2>
           <p className="mt-5 max-w-3xl text-sm leading-7 text-slate-200 md:text-base">
             {isTeacher
-              ? "The directory is separated into academic cohorts and uses server-side pagination, so large student populations remain easy to search and manage."
+              ? "Filter by program, semester and section, and search by name or seat number to find any student quickly."
               : "Viewer access provides the same filtered directory and attendance links while registration, course assignment and face enrollment remain disabled."}
           </p>
         </section>
 
         {isTeacher ? (
           <>
-        <section className="mt-7 rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
+        <section className="card mt-7 p-6 md:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+              <p className="eyebrow">
                 New Student
               </p>
               <h3 className="mt-2 text-2xl font-bold">
                 Register student profile
               </h3>
               <p className="mt-2 text-sm leading-6 text-slate-500">
-                Academic-term configuration has been moved to Academic Setup.
+                Academic-term configuration is managed under Courses & Sections.
               </p>
             </div>
             <Link
@@ -606,7 +606,7 @@ export default function StudentsPage() {
 
                 {!seatPreview.active_term ? (
                   <p className="mt-2 text-sm text-slate-600">
-                    Set the active academic term from Academic Setup to enable
+                    Set the active academic term under Courses & Sections to enable
                     expected-semester guidance.
                   </p>
                 ) : null}
@@ -633,13 +633,13 @@ export default function StudentsPage() {
         ) : (
           <>
         <section className="mt-7 rounded-[24px] border border-red-200 bg-red-50 p-6 shadow-sm md:p-8">
-          <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
+          <p className="eyebrow">
             Viewer Read-Only Access
           </p>
           <h3 className="mt-2 text-2xl font-black text-slate-900">
             Student records are available for review.
           </h3>
-          <p className="mt-3 max-w-3xl text-sm leading-7 text-cyan-900">
+          <p className="mt-3 max-w-3xl text-sm leading-7 text-brand-700">
             Registration, academic-course changes and facial enrollment require a Teacher account. Use the directory below to open each student's attendance analytics.
           </p>
         </section>
@@ -647,10 +647,10 @@ export default function StudentsPage() {
           </>
         )}
 
-        <section className="mt-7 rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
+        <section className="card mt-7 p-6 md:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+              <p className="eyebrow">
                 Student Directory
               </p>
               <h3 className="mt-2 text-2xl font-bold">
@@ -793,10 +793,10 @@ export default function StudentsPage() {
           />
         </section>
 
-        <section className="mt-7 overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm">
+        <section className="card mt-7 overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 px-6 py-5 md:px-8">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+              <p className="eyebrow">
                 {directory.program_code} · Semester{" "}
                 {directory.semester_number}
               </p>
@@ -894,7 +894,7 @@ export default function StudentsPage() {
                             </Link>
                             <Link
                               href={`/students/${student.id}`}
-                              className="inline-flex rounded-lg bg-[#80161B] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#5A0F13]"
+                              className="inline-flex rounded-lg btn-primary px-3 py-2 text-xs font-bold text-white"
                             >
                               Manage Courses
                             </Link>
@@ -902,7 +902,7 @@ export default function StudentsPage() {
                         ) : (
                           <Link
                             href={`/analytics/students/${student.id}`}
-                            className="inline-flex rounded-lg bg-[#80161B] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#5A0F13]"
+                            className="inline-flex rounded-lg btn-primary px-4 py-2 text-xs font-bold text-white"
                           >
                             View Attendance
                           </Link>

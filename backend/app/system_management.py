@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import re
 import shutil
 import zipfile
@@ -25,7 +26,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.auth_security import require_teacher
-from app.database import Base, get_db
+from app.database import Base, get_db, snapshot_session
 from app.models import (
     AppUser,
     AttendanceRecord,
@@ -66,14 +67,33 @@ class BackupCreatePayload(BaseModel):
     include_face_images: bool | None = None
 
 
-def get_or_create_settings(database: Session) -> SystemSetting:
-    settings = database.get(SystemSetting, 1)
+def get_or_create_settings(
+    database: Session,
+    *,
+    for_update: bool = False,
+) -> SystemSetting:
+    """Return the singleton system-settings row (seeded at startup).
+
+    Never commits: the caller's transaction decides whether changes persist.
+    """
+
+    statement = select(SystemSetting).where(SystemSetting.id == 1)
+    if for_update:
+        statement = statement.with_for_update()
+
+    settings = database.scalar(statement)
 
     if settings is None:
-        settings = SystemSetting(id=1)
+        settings = SystemSetting(
+            id=1,
+            institution_name="SmartFace University",
+            timezone_name="Asia/Karachi",
+            default_attendance_threshold=75.0,
+            backup_retention_count=10,
+            include_face_images_in_backup=False,
+        )
         database.add(settings)
-        database.commit()
-        database.refresh(settings)
+        database.flush()
 
     return settings
 
@@ -323,7 +343,7 @@ def update_system_settings(
     current_teacher: AppUser = Depends(require_teacher),
     database: Session = Depends(get_db),
 ):
-    settings = get_or_create_settings(database)
+    settings = get_or_create_settings(database, for_update=True)
 
     settings.institution_name = " ".join(
         payload.institution_name.strip().split()
@@ -479,14 +499,21 @@ def create_backup(
     table_counts: dict[str, int] = {}
 
     try:
-        with zipfile.ZipFile(
+        # Isolation: every table is read from ONE REPEATABLE READ snapshot,
+        # so attendance marked while the backup runs can never produce a
+        # backup where, e.g., a record exists but its session does not.
+        with snapshot_session() as snapshot, zipfile.ZipFile(
             temporary_path,
             "w",
             compression=zipfile.ZIP_DEFLATED,
         ) as archive:
+            snapshot_taken_at = snapshot.execute(
+                select(func.now())
+            ).scalar_one()
+
             for table in Base.metadata.sorted_tables:
                 rows = serialize_table_rows(
-                    database,
+                    snapshot,
                     table,
                 )
                 table_counts[table.name] = len(rows)
@@ -505,6 +532,8 @@ def create_backup(
                 "created_at": datetime.now(
                     timezone.utc
                 ).isoformat(),
+                "snapshot_taken_at": snapshot_taken_at.isoformat(),
+                "snapshot_isolation": "REPEATABLE READ",
                 "created_by": {
                     "id": current_teacher.id,
                     "name": current_teacher.full_name,
@@ -539,6 +568,10 @@ def create_backup(
                             ),
                         )
 
+        # Durability: flush the archive to disk before it becomes visible
+        # under its final name, then publish it with an atomic rename.
+        with open(temporary_path, "r+b") as written_file:
+            os.fsync(written_file.fileno())
         temporary_path.replace(backup_path)
         enforce_backup_retention(
             settings.backup_retention_count
@@ -551,8 +584,8 @@ def create_backup(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=(
-                "SmartFace backup could not be created. "
-                f"{type(exc).__name__}: {exc}"
+                "The backup could not be created and no partial file was kept. "
+                "Check that there is enough free disk space and try again."
             ),
         ) from exc
 

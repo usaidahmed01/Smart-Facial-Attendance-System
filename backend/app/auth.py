@@ -28,7 +28,7 @@ from app.auth_security import (
     set_auth_cookies,
     verify_password,
 )
-from app.database import get_db
+from app.database import advisory_lock, get_db
 from app.models import AppUser
 
 
@@ -166,8 +166,10 @@ def create_account(
         is_active=True,
     )
     database.add(user)
-    database.commit()
-    database.refresh(user)
+    # Flush (not commit): the caller decides when the whole operation is
+    # complete. A duplicate email raced in by another request is rejected
+    # here by the uq_app_users_email constraint.
+    database.flush()
 
     return user
 
@@ -198,6 +200,11 @@ def bootstrap_first_teacher(
     response: Response,
     database: Session = Depends(get_db),
 ):
+    # Isolation: only one first-teacher request can run this check-and-create
+    # at a time. A second simultaneous request waits, then sees the account
+    # created by the first and is refused.
+    advisory_lock(database, "bootstrap-first-teacher")
+
     total_users = database.scalar(
         select(func.count(AppUser.id))
     ) or 0
@@ -219,6 +226,7 @@ def bootstrap_first_teacher(
         role="teacher",
     )
     teacher.last_login_at = datetime.now(timezone.utc)
+    # Atomicity: the account and its first sign-in are saved together.
     database.commit()
     database.refresh(teacher)
 
@@ -371,6 +379,8 @@ def create_user(
         password=payload.password,
         role=payload.role,
     )
+    database.commit()
+    database.refresh(user)
 
     return {
         "message": (
@@ -387,8 +397,15 @@ def update_user_status(
     current_teacher: AppUser = Depends(require_teacher),
     database: Session = Depends(get_db),
 ):
+    # Isolation: serialize account activation changes so two teachers who
+    # deactivate each other at the same moment cannot leave SmartFace with
+    # zero active teachers (a classic "write skew" anomaly).
+    advisory_lock(database, "account-status-change")
+
     target = database.scalar(
-        select(AppUser).where(AppUser.id == user_id)
+        select(AppUser)
+        .where(AppUser.id == user_id)
+        .execution_options(populate_existing=True)
     )
 
     if target is None:

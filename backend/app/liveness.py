@@ -92,9 +92,9 @@ def get_passive_models():
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail=(
-                    "Passive anti-spoofing models are missing. Run "
-                    "backend/scripts/setup_liveness_models.ps1. Missing: "
-                    + ", ".join(missing)
+                    "Photo/screen spoof detection is not installed on this "
+                    "computer yet. Ask your administrator to run the AI model "
+                    "setup and restart SmartFace."
                 ),
             )
 
@@ -138,8 +138,9 @@ def get_face_landmarker():
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail=(
-                    "MediaPipe Face Landmarker model is missing. Run "
-                    "backend/scripts/setup_liveness_models.ps1."
+                    "Head-movement checking is not installed on this computer "
+                    "yet. Ask your administrator to run the AI model setup and "
+                    "restart SmartFace."
                 ),
             )
 
@@ -240,12 +241,12 @@ def run_passive_anti_spoofing(
         "processing_ms": round((time.perf_counter() - started_at) * 1000, 1),
         "models": model_details,
         "message": (
-            "Passive anti-spoofing accepted a live camera face."
+            "Live face confirmed - no photo or screen detected."
             if passed
             else (
-                "Passive anti-spoofing classified this frame as a possible "
-                "photo or screen presentation. Keep the full face visible, "
-                "look toward the camera and improve the lighting."
+                "This looks like a photo or screen rather than a live face. "
+                "Keep your full face visible, look toward the camera and "
+                "improve the lighting."
             )
         ),
     }
@@ -288,7 +289,7 @@ def run_active_analysis(image: np.ndarray) -> dict[str, object]:
     if not result.face_landmarks:
         return {
             "face_found": False,
-            "message": "MediaPipe could not track facial movement in this frame.",
+            "message": "Facial movement could not be tracked in this frame. Keep your whole face visible.",
             "processing_ms": round((time.perf_counter() - started_at) * 1000, 1),
         }
 

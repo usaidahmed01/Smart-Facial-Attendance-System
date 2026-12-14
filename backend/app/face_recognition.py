@@ -37,12 +37,23 @@ MAX_RETURNED_CANDIDATES = 3
 
 
 
-def get_recognition_settings(database: Session) -> RecognitionSetting:
-    """Return the singleton live-recognition settings row."""
+def get_recognition_settings(
+    database: Session,
+    *,
+    for_update: bool = False,
+) -> RecognitionSetting:
+    """Return the singleton live-recognition settings row.
 
-    settings = database.scalar(
-        select(RecognitionSetting).where(RecognitionSetting.id == 1)
-    )
+    The row is created by the startup seed, so reads never need to commit.
+    ``for_update`` locks the row so concurrent calibration changes are
+    applied one after another instead of overwriting each other.
+    """
+
+    statement = select(RecognitionSetting).where(RecognitionSetting.id == 1)
+    if for_update:
+        statement = statement.with_for_update()
+
+    settings = database.scalar(statement)
 
     if settings is None:
         settings = RecognitionSetting(
@@ -51,9 +62,9 @@ def get_recognition_settings(database: Session) -> RecognitionSetting:
             ambiguity_margin=DEFAULT_AMBIGUITY_MARGIN,
             is_calibrated=False,
         )
-        database.add(settings)
-        database.commit()
-        database.refresh(settings)
+        if for_update:
+            # Committed by the caller together with the rest of its changes.
+            database.add(settings)
 
     return settings
 
@@ -212,7 +223,7 @@ def recognize_image(image: np.ndarray, database: Session) -> dict[str, object]:
     if raw_embedding is None:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="ArcFace could not generate a face embedding.",
+            detail="The face could not be read clearly. Look straight at the camera and try again.",
         )
 
     live_embedding = normalize_embedding(raw_embedding)

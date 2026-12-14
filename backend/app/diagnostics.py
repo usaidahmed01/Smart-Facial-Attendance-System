@@ -1,10 +1,8 @@
-"""Teacher-only SmartFace QA readiness diagnostics."""
+"""Teacher-only SmartFace system-health and data-integrity checks."""
 
 from __future__ import annotations
 
 import os
-import platform
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -15,17 +13,18 @@ from sqlalchemy import inspect, select, text
 from sqlalchemy.orm import Session
 
 from app.auth_security import require_teacher
-from app.database import Base, engine, get_db
+from app.database import Base, engine, get_db, verify_durability_settings
 from app.face_enrollment import (
     FACE_STORAGE_ROOT,
     MODEL_DIRECTORY,
 )
 from app.models import AppUser
+from app.schema import constraint_inventory
 
 
 router = APIRouter(
     prefix="/api/diagnostics",
-    tags=["QA Diagnostics"],
+    tags=["System Health"],
 )
 
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
@@ -79,10 +78,10 @@ def test_write_access(path: Path) -> tuple[bool, str]:
             temporary_path = Path(handle.name)
 
         temporary_path.unlink(missing_ok=True)
-        return True, str(path)
+        return True, "ok"
 
-    except OSError as exc:
-        return False, f"{path}: {type(exc).__name__}: {exc}"
+    except OSError:
+        return False, "SmartFace cannot save files in its storage folder. Check folder permissions and free disk space."
 
 
 def file_check(
@@ -103,7 +102,6 @@ def file_check(
             {
                 "name": filename,
                 "size_bytes": path.stat().st_size,
-                "path": str(path),
             }
         )
 
@@ -116,6 +114,7 @@ def get_diagnostics_overview(
     database: Session = Depends(get_db),
 ):
     checks: list[dict[str, object]] = []
+    acid: dict[str, object] = {}
 
     # Database connectivity.
     try:
@@ -123,196 +122,212 @@ def get_diagnostics_overview(
         checks.append(
             diagnostic_check(
                 key="database",
-                label="PostgreSQL Connection",
+                label="Database Connection",
                 status_value="ready",
-                message="The backend can query PostgreSQL.",
+                message="SmartFace is connected to its database.",
                 critical=True,
             )
         )
-    except Exception as exc:
+    except Exception:
         checks.append(
             diagnostic_check(
                 key="database",
-                label="PostgreSQL Connection",
+                label="Database Connection",
                 status_value="error",
-                message=(
-                    f"{type(exc).__name__}: {exc}"
-                ),
+                message="SmartFace cannot reach its database. Make sure the database service is running.",
                 critical=True,
             )
         )
 
     # Table readiness.
     try:
-        existing_tables = set(
-            inspect(engine).get_table_names()
-        )
-        expected_tables = {
-            table.name
-            for table in Base.metadata.sorted_tables
-        }
-        missing_tables = sorted(
-            expected_tables - existing_tables
-        )
+        existing_tables = set(inspect(engine).get_table_names())
+        expected_tables = {table.name for table in Base.metadata.sorted_tables}
+        missing_tables = sorted(expected_tables - existing_tables)
 
         checks.append(
             diagnostic_check(
                 key="database_tables",
-                label="Database Tables",
-                status_value=(
-                    "error" if missing_tables else "ready"
-                ),
+                label="Data Storage Tables",
+                status_value="error" if missing_tables else "ready",
                 message=(
-                    f"{len(missing_tables)} expected table(s) are missing."
+                    f"{len(missing_tables)} storage table(s) are missing. Restart SmartFace to create them."
                     if missing_tables
-                    else (
-                        f"All {len(expected_tables)} imported "
-                        "SmartFace tables exist."
-                    )
+                    else f"All {len(expected_tables)} storage tables are in place."
                 ),
                 critical=True,
-                details={
-                    "expected_count": len(expected_tables),
-                    "existing_count": len(existing_tables),
-                    "missing_tables": missing_tables,
-                },
+                details={"missing_tables": missing_tables} if missing_tables else {},
             )
         )
-    except Exception as exc:
+    except Exception:
         checks.append(
             diagnostic_check(
                 key="database_tables",
-                label="Database Tables",
+                label="Data Storage Tables",
                 status_value="error",
-                message=f"{type(exc).__name__}: {exc}",
+                message="The storage tables could not be checked.",
                 critical=True,
             )
         )
 
-    # Face AI models.
-    missing_face_models, face_models = file_check(
-        MODEL_DIRECTORY,
-        REQUIRED_FACE_MODELS,
-    )
+    # ACID: integrity rules and durability settings.
+    try:
+        inventory = constraint_inventory()
+        durability = verify_durability_settings()
+
+        durable = (
+            durability.get("session_synchronous_commit") == "on"
+            and durability.get("fsync") == "on"
+            and durability.get("full_page_writes") == "on"
+        )
+        integrity_ok = (
+            inventory["check_constraints"] > 0
+            and inventory["foreign_keys"] > 0
+            and inventory["not_validated"] == 0
+        )
+
+        acid = {
+            "atomicity": {
+                "status": "ready",
+                "summary": "Every change runs in a single all-or-nothing transaction.",
+            },
+            "consistency": {
+                "status": "ready" if integrity_ok else "warning",
+                "summary": (
+                    f"{inventory['check_constraints']} validation rules, "
+                    f"{inventory['foreign_keys']} relationships and "
+                    f"{inventory['unique_constraints'] + inventory['partial_unique_indexes']} "
+                    "uniqueness rules are enforced by the database."
+                ),
+                "inventory": inventory,
+            },
+            "isolation": {
+                "status": "ready",
+                "summary": (
+                    "Read Committed by default, with row locks for attendance, "
+                    "corrections and face enrollment, and Repeatable Read snapshots for backups."
+                ),
+                "default_level": durability.get("session_transaction_isolation", "").upper(),
+            },
+            "durability": {
+                "status": "ready" if durable else "warning",
+                "summary": (
+                    "Saved changes are written to disk before SmartFace confirms them."
+                    if durable
+                    else "The database is not configured to flush every commit to disk."
+                ),
+                "settings": {
+                    "synchronous_commit": durability.get("session_synchronous_commit"),
+                    "fsync": durability.get("fsync"),
+                    "full_page_writes": durability.get("full_page_writes"),
+                    "wal_level": durability.get("wal_level"),
+                },
+            },
+            "server_version": durability.get("server_version"),
+        }
+
+        checks.append(
+            diagnostic_check(
+                key="data_integrity",
+                label="Data Integrity (ACID)",
+                status_value="ready" if (durable and integrity_ok) else "warning",
+                message=(
+                    "Transactions, integrity rules, locking and durable commits are active."
+                    if durable and integrity_ok
+                    else "Some data-integrity protections need attention. See the ACID panel."
+                ),
+                critical=False,
+            )
+        )
+    except Exception:
+        checks.append(
+            diagnostic_check(
+                key="data_integrity",
+                label="Data Integrity (ACID)",
+                status_value="warning",
+                message="Data-integrity settings could not be read.",
+                critical=False,
+            )
+        )
+
+    # Face recognition models.
+    missing_face_models, _face_models = file_check(MODEL_DIRECTORY, REQUIRED_FACE_MODELS)
     checks.append(
         diagnostic_check(
             key="face_models",
-            label="SCRFD + ArcFace Models",
-            status_value=(
-                "error" if missing_face_models else "ready"
-            ),
+            label="Face Recognition Engine",
+            status_value="error" if missing_face_models else "ready",
             message=(
-                "Required face AI models are available."
+                "Face detection and recognition are installed."
                 if not missing_face_models
-                else (
-                    "Missing model files: "
-                    + ", ".join(missing_face_models)
-                )
+                else "Face recognition files are missing. Run the AI model setup script, then restart SmartFace."
             ),
             critical=True,
-            details={
-                "model_directory": str(MODEL_DIRECTORY),
-                "files": face_models,
-            },
         )
     )
 
     # Liveness models.
-    missing_liveness_models, liveness_models = file_check(
-        LIVENESS_MODEL_ROOT,
-        REQUIRED_LIVENESS_MODELS,
+    missing_liveness_models, _liveness_models = file_check(
+        LIVENESS_MODEL_ROOT, REQUIRED_LIVENESS_MODELS
     )
     checks.append(
         diagnostic_check(
             key="liveness_models",
-            label="Liveness Models",
-            status_value=(
-                "error"
-                if missing_liveness_models
-                else "ready"
-            ),
+            label="Liveness Check Engine",
+            status_value="error" if missing_liveness_models else "ready",
             message=(
-                "Active and passive liveness models are available."
+                "Head-movement and photo/screen spoof checks are installed."
                 if not missing_liveness_models
-                else (
-                    "Missing liveness files: "
-                    + ", ".join(missing_liveness_models)
-                )
+                else "Liveness files are missing. Run the AI model setup script, then restart SmartFace."
             ),
             critical=True,
-            details={
-                "model_directory": str(LIVENESS_MODEL_ROOT),
-                "files": liveness_models,
-            },
         )
     )
 
     # Writable biometric storage.
-    face_write_ready, face_write_detail = test_write_access(
-        FACE_STORAGE_ROOT
-    )
+    face_write_ready, face_write_detail = test_write_access(FACE_STORAGE_ROOT)
     checks.append(
         diagnostic_check(
             key="face_storage",
-            label="Face Enrollment Storage",
-            status_value=(
-                "ready" if face_write_ready else "error"
-            ),
+            label="Face Photo Storage",
+            status_value="ready" if face_write_ready else "error",
             message=(
-                "The backend can write enrollment files."
+                "Enrollment photos can be saved."
                 if face_write_ready
                 else face_write_detail
             ),
             critical=True,
-            details={
-                "path": str(FACE_STORAGE_ROOT),
-            },
         )
     )
 
     # Writable backup storage.
-    backup_write_ready, backup_write_detail = test_write_access(
-        BACKUP_ROOT
-    )
+    backup_write_ready, backup_write_detail = test_write_access(BACKUP_ROOT)
     checks.append(
         diagnostic_check(
             key="backup_storage",
             label="Backup Storage",
-            status_value=(
-                "ready" if backup_write_ready else "warning"
-            ),
+            status_value="ready" if backup_write_ready else "warning",
             message=(
-                "The backend can create local backup files."
+                "Backups can be created."
                 if backup_write_ready
                 else backup_write_detail
             ),
             critical=False,
-            details={
-                "path": str(BACKUP_ROOT),
-            },
         )
     )
 
-    # JWT secret readiness.
-    jwt_secret = os.getenv(
-        "SMARTFACE_JWT_SECRET",
-        "",
-    ).strip()
+    # Sign-in secret readiness.
+    jwt_secret = os.getenv("SMARTFACE_JWT_SECRET", "").strip()
     jwt_ready = len(jwt_secret) >= 32
     checks.append(
         diagnostic_check(
             key="jwt_secret",
-            label="Authentication Secret",
-            status_value=(
-                "ready" if jwt_ready else "error"
-            ),
+            label="Secure Sign-in",
+            status_value="ready" if jwt_ready else "error",
             message=(
-                "The JWT signing secret is configured."
+                "Sign-in sessions are protected with a strong secret key."
                 if jwt_ready
-                else (
-                    "SMARTFACE_JWT_SECRET is missing "
-                    "or shorter than 32 characters."
-                )
+                else "The sign-in secret key is missing or too short. Set SMARTFACE_JWT_SECRET in the server settings."
             ),
             critical=True,
         )
@@ -328,65 +343,36 @@ def get_diagnostics_overview(
     checks.append(
         diagnostic_check(
             key="teacher_account",
-            label="Active Teacher Account",
-            status_value=(
-                "ready"
-                if active_teachers is not None
-                else "error"
-            ),
+            label="Teacher Account",
+            status_value="ready" if active_teachers is not None else "error",
             message=(
-                "At least one active Teacher account exists."
+                "At least one active teacher account exists."
                 if active_teachers is not None
-                else "No active Teacher account was found."
+                else "No active teacher account was found."
             ),
             critical=True,
         )
     )
 
     critical_errors = [
-        check
-        for check in checks
-        if check["critical"]
-        and check["status"] == "error"
+        check for check in checks if check["critical"] and check["status"] == "error"
     ]
-    warnings = [
-        check
-        for check in checks
-        if check["status"] == "warning"
-    ]
+    warnings = [check for check in checks if check["status"] == "warning"]
 
     overall_status = (
-        "error"
-        if critical_errors
-        else "warning"
-        if warnings
-        else "ready"
+        "error" if critical_errors else "warning" if warnings else "ready"
     )
 
     return {
         "status": overall_status,
-        "generated_at": datetime.now(
-            timezone.utc
-        ).isoformat(),
+        "generated_at": datetime.now(timezone.utc).isoformat(),
         "summary": {
             "total_checks": len(checks),
-            "ready": sum(
-                1
-                for check in checks
-                if check["status"] == "ready"
-            ),
+            "ready": sum(1 for check in checks if check["status"] == "ready"),
             "warnings": len(warnings),
-            "errors": sum(
-                1
-                for check in checks
-                if check["status"] == "error"
-            ),
+            "errors": sum(1 for check in checks if check["status"] == "error"),
             "critical_errors": len(critical_errors),
         },
-        "runtime": {
-            "python_version": sys.version.split()[0],
-            "platform": platform.platform(),
-            "backend_root": str(BACKEND_ROOT),
-        },
+        "acid": acid,
         "checks": checks,
     }

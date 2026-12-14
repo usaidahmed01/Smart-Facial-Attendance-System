@@ -1,17 +1,69 @@
-"""Database models for SmartFace academic management."""
+"""Database models for SmartFace academic management.
+
+Consistency (the "C" in ACID) is enforced by PostgreSQL itself, not only by
+Python code. Every table declares named CHECK, UNIQUE, partial-UNIQUE and
+FOREIGN KEY constraints so that no request, script or manual SQL statement
+can store an impossible state (for example a negative sample count, an
+attendance status other than present/absent, or two active sessions for the
+same class). Constraint names start with ``ck_`` (check), ``uq_`` (unique) or
+``ux_`` (partial unique index) and are mapped to friendly error messages in
+``app.error_handling``.
+"""
 
 from datetime import date, datetime
 
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, UniqueConstraint, func, Float, JSON
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
+
+
+def one_of(column: str, values: tuple[str, ...]) -> str:
+    """Build a SQL ``column IN (...)`` expression for a CHECK constraint."""
+
+    quoted = ", ".join(f"'{value}'" for value in values)
+    return f"{column} IN ({quoted})"
+
+
+STUDENT_STATUSES = ("active", "inactive")
+FACE_STATUSES = ("pending", "registered")
+SESSION_STATUSES = ("active", "closed")
+ATTENDANCE_STATUSES = ("present", "absent")
+ATTENDANCE_METHODS = (
+    "face_head_movement",
+    "face_liveness",
+    "automatic_absent",
+    "manual_correction",
+)
+ENROLLMENT_TYPES = ("regular", "additional")
+USER_ROLES = ("teacher", "viewer")
+CALIBRATION_SAMPLE_TYPES = ("known", "unknown")
+SEAT_NUMBER_REGEX = "^B[0-9]{11}$"
 
 
 class Program(Base):
     """University degree program such as BSCS, BSSE or BSAI."""
 
     __tablename__ = "programs"
+
+    __table_args__ = (
+        CheckConstraint("code = upper(btrim(code)) AND length(code) >= 2", name="ck_programs_code_format"),
+        CheckConstraint("length(btrim(name)) > 0", name="ck_programs_name_present"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     code: Mapped[str] = mapped_column(
@@ -30,6 +82,10 @@ class Semester(Base):
     """Semester number shared by all programs."""
 
     __tablename__ = "semesters"
+
+    __table_args__ = (
+        CheckConstraint("number BETWEEN 1 AND 8", name="ck_semesters_number_range"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     number: Mapped[int] = mapped_column(
@@ -50,6 +106,11 @@ class AcademicTerm(Base):
             "term_number",
             name="uq_academic_term",
         ),
+        CheckConstraint("term_number IN (1, 2)", name="ck_academic_terms_term_number"),
+        CheckConstraint("year BETWEEN 2000 AND 2100", name="ck_academic_terms_year_range"),
+        CheckConstraint("start_date <= end_date", name="ck_academic_terms_date_order"),
+        # Only ONE academic term may be active at any moment.
+        Index("ux_academic_terms_single_active", "is_active", unique=True, postgresql_where=text("is_active")),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -84,6 +145,11 @@ class Course(Base):
     """Permanent university course definition."""
 
     __tablename__ = "courses"
+
+    __table_args__ = (
+        CheckConstraint("code = upper(btrim(code)) AND length(code) >= 2", name="ck_courses_code_format"),
+        CheckConstraint("length(btrim(name)) > 0", name="ck_courses_name_present"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     code: Mapped[str] = mapped_column(
@@ -153,6 +219,7 @@ class Section(Base):
             "name",
             name="uq_program_semester_section",
         ),
+        CheckConstraint("name = upper(btrim(name)) AND length(name) >= 1", name="ck_sections_name_format"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -182,6 +249,16 @@ class Student(Base):
     """A permanently registered university student."""
 
     __tablename__ = "students"
+
+    __table_args__ = (
+        CheckConstraint(f"seat_number ~ '{SEAT_NUMBER_REGEX}'", name="ck_students_seat_number_format"),
+        # The batch year is derived from the seat number (B23... -> 2023).
+        CheckConstraint("batch_year = 2000 + substring(seat_number from 2 for 2)::int", name="ck_students_batch_matches_seat"),
+        CheckConstraint("length(btrim(full_name)) >= 2", name="ck_students_full_name_present"),
+        CheckConstraint("email IS NULL OR (email = lower(email) AND email LIKE '%_@_%._%')", name="ck_students_email_format"),
+        CheckConstraint(one_of("status", STUDENT_STATUSES), name="ck_students_status"),
+        CheckConstraint(one_of("face_status", FACE_STATUSES), name="ck_students_face_status"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
 
@@ -241,6 +318,7 @@ class StudentCourseEnrollment(Base):
             "course_id",
             name="uq_student_course_enrollment",
         ),
+        CheckConstraint(one_of("enrollment_type", ENROLLMENT_TYPES), name="ck_student_course_enrollments_type"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -280,6 +358,18 @@ class FaceProfile(Base):
     """One reusable facial identity profile for a student."""
 
     __tablename__ = "face_profiles"
+
+    __table_args__ = (
+        CheckConstraint(one_of("status", FACE_STATUSES), name="ck_face_profiles_status"),
+        CheckConstraint("required_samples > 0", name="ck_face_profiles_required_samples_positive"),
+        CheckConstraint("sample_count >= 0", name="ck_face_profiles_sample_count_non_negative"),
+        # A profile can only be "registered" once enough samples exist and a
+        # centroid identity vector has been computed.
+        CheckConstraint(
+            "status <> 'registered' OR (sample_count >= required_samples AND centroid_embedding IS NOT NULL)",
+            name="ck_face_profiles_registered_is_complete",
+        ),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
 
@@ -338,6 +428,11 @@ class FaceSample(Base):
             "sample_number",
             name="uq_face_profile_sample_number",
         ),
+        CheckConstraint("sample_number > 0", name="ck_face_samples_sample_number_positive"),
+        CheckConstraint("detection_score BETWEEN 0 AND 1", name="ck_face_samples_detection_score_range"),
+        CheckConstraint("blur_score >= 0", name="ck_face_samples_blur_non_negative"),
+        CheckConstraint("brightness BETWEEN 0 AND 255", name="ck_face_samples_brightness_range"),
+        CheckConstraint("face_width > 0 AND face_height > 0", name="ck_face_samples_face_size_positive"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -400,6 +495,25 @@ class AttendanceSession(Base):
     """One live attendance period for a course and section."""
 
     __tablename__ = "attendance_sessions"
+
+    __table_args__ = (
+        CheckConstraint(one_of("status", SESSION_STATUSES), name="ck_attendance_sessions_status"),
+        CheckConstraint("length(btrim(title)) > 0", name="ck_attendance_sessions_title_present"),
+        # A closed session must record when it ended; an active one must not.
+        CheckConstraint(
+            "(status = 'active' AND ended_at IS NULL) OR (status = 'closed' AND ended_at IS NOT NULL)",
+            name="ck_attendance_sessions_closed_has_end_time",
+        ),
+        CheckConstraint("ended_at IS NULL OR ended_at >= started_at", name="ck_attendance_sessions_time_order"),
+        # Only ONE active attendance session per course and section.
+        Index(
+            "ux_attendance_sessions_one_active_per_class",
+            "course_id",
+            "section_id",
+            unique=True,
+            postgresql_where=text("status = 'active'"),
+        ),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
 
@@ -466,6 +580,21 @@ class AttendanceRecord(Base):
             "student_id",
             name="uq_attendance_session_student",
         ),
+        CheckConstraint(one_of("status", ATTENDANCE_STATUSES), name="ck_attendance_records_status"),
+        CheckConstraint(one_of("method", ATTENDANCE_METHODS), name="ck_attendance_records_method"),
+        CheckConstraint(
+            "recognition_similarity IS NULL OR recognition_similarity BETWEEN -1 AND 1",
+            name="ck_attendance_records_similarity_range",
+        ),
+        CheckConstraint(
+            "passive_real_score IS NULL OR passive_real_score BETWEEN 0 AND 1",
+            name="ck_attendance_records_liveness_range",
+        ),
+        # An automatic absent record can never claim the student was present.
+        CheckConstraint(
+            "method <> 'automatic_absent' OR status = 'absent'",
+            name="ck_attendance_records_automatic_absent_status",
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -515,6 +644,13 @@ class AttendanceCorrectionLog(Base):
     """Permanent audit trail for every manual attendance correction."""
 
     __tablename__ = "attendance_correction_logs"
+
+    __table_args__ = (
+        CheckConstraint(one_of("previous_status", ATTENDANCE_STATUSES), name="ck_attendance_corrections_previous_status"),
+        CheckConstraint(one_of("new_status", ATTENDANCE_STATUSES), name="ck_attendance_corrections_new_status"),
+        CheckConstraint("previous_status <> new_status", name="ck_attendance_corrections_status_changes"),
+        CheckConstraint("length(btrim(reason)) >= 5", name="ck_attendance_corrections_reason_present"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
 
@@ -593,6 +729,9 @@ class AppUser(Base):
             "email",
             name="uq_app_users_email",
         ),
+        CheckConstraint(one_of("role", USER_ROLES), name="ck_app_users_role"),
+        CheckConstraint("email = lower(btrim(email)) AND email LIKE '%_@_%._%'", name="ck_app_users_email_format"),
+        CheckConstraint("length(btrim(full_name)) >= 2", name="ck_app_users_full_name_present"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -652,6 +791,13 @@ class RecognitionSetting(Base):
 
     __tablename__ = "recognition_settings"
 
+    __table_args__ = (
+        # Singleton row: the live recognition configuration always has id 1.
+        CheckConstraint("id = 1", name="ck_recognition_settings_singleton"),
+        CheckConstraint("recognition_threshold BETWEEN 0 AND 1", name="ck_recognition_settings_threshold_range"),
+        CheckConstraint("ambiguity_margin BETWEEN 0 AND 1", name="ck_recognition_settings_margin_range"),
+    )
+
     id: Mapped[int] = mapped_column(
         Integer,
         primary_key=True,
@@ -693,6 +839,18 @@ class RecognitionCalibrationSample(Base):
     """Independent known or unknown probe embedding used for calibration."""
 
     __tablename__ = "recognition_calibration_samples"
+
+    __table_args__ = (
+        CheckConstraint(one_of("sample_type", CALIBRATION_SAMPLE_TYPES), name="ck_calibration_samples_type"),
+        # Known probes belong to an enrolled student; unknown probes do not.
+        CheckConstraint(
+            "(sample_type = 'known' AND expected_student_id IS NOT NULL) "
+            "OR (sample_type = 'unknown' AND expected_student_id IS NULL)",
+            name="ck_calibration_samples_expected_student",
+        ),
+        CheckConstraint("detection_score BETWEEN 0 AND 1", name="ck_calibration_samples_detection_score_range"),
+        CheckConstraint("face_width > 0 AND face_height > 0", name="ck_calibration_samples_face_size_positive"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
 
@@ -756,6 +914,13 @@ class SystemSetting(Base):
 
     __tablename__ = "system_settings"
 
+    __table_args__ = (
+        CheckConstraint("id = 1", name="ck_system_settings_singleton"),
+        CheckConstraint("default_attendance_threshold BETWEEN 1 AND 99", name="ck_system_settings_threshold_range"),
+        CheckConstraint("backup_retention_count BETWEEN 1 AND 50", name="ck_system_settings_retention_range"),
+        CheckConstraint("length(btrim(institution_name)) >= 2", name="ck_system_settings_institution_present"),
+    )
+
     id: Mapped[int] = mapped_column(
         Integer,
         primary_key=True,
@@ -809,6 +974,11 @@ class AuditLog(Base):
     """Server-generated audit metadata for authenticated write requests."""
 
     __tablename__ = "audit_logs"
+
+    __table_args__ = (
+        CheckConstraint("status_code BETWEEN 100 AND 599", name="ck_audit_logs_status_code_range"),
+        CheckConstraint("duration_ms >= 0", name="ck_audit_logs_duration_non_negative"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
 

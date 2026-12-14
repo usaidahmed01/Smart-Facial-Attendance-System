@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Toast from "../components/Toast";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
 const initialFilters = {
   programCode: "",
@@ -25,15 +25,15 @@ const statusMeta = {
     className: "bg-emerald-100 text-emerald-700 ring-emerald-200",
   },
   on_track: {
-    label: "On Track",
-    className: "bg-red-100 text-cyan-700 ring-red-200",
+    label: "Eligible for exam",
+    className: "bg-sky-100 text-sky-700 ring-sky-200",
   },
   warning: {
-    label: "Warning",
+    label: "Needs condonation",
     className: "bg-amber-100 text-amber-700 ring-amber-200",
   },
   critical: {
-    label: "Critical",
+    label: "Detained",
     className: "bg-red-100 text-red-700 ring-red-200",
   },
 };
@@ -272,19 +272,20 @@ export default function AttendanceAnalyticsPage() {
 
   const summary = overview.summary || {};
   const risk = overview.risk_distribution || {};
+  const rules = overview.rules || {};
 
   const shortageExportUrl = useMemo(() => {
     return `${API_URL}/api/attendance-analytics/shortage/export.csv?${commonQuery.toString()}`;
   }, [commonQuery]);
 
   return (
-    <main className="min-h-screen bg-[#f4f7fb] text-slate-900">
+    <main className="min-h-screen text-slate-900">
       <Toast toast={toast} onClose={() => setToast(null)} />
 
-      <header className="border-b border-slate-200 bg-white/95 backdrop-blur">
+      <header className="page-header">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-4 px-5 py-5 md:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+            <p className="eyebrow">
               Attendance Intelligence
             </p>
             <h1 className="mt-1 text-2xl font-bold">Analytics & Shortage Alerts</h1>
@@ -305,7 +306,7 @@ export default function AttendanceAnalyticsPage() {
             </Link>
             <Link
               href="/attendance-sessions"
-              className="rounded-xl bg-[#80161B] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#5A0F13]"
+              className="rounded-xl btn-primary px-4 py-2.5 text-sm font-bold text-white"
             >
               Attendance Sessions
             </Link>
@@ -314,10 +315,10 @@ export default function AttendanceAnalyticsPage() {
       </header>
 
       <div className="mx-auto max-w-[1600px] px-5 py-7 md:px-8">
-        <section className="overflow-hidden rounded-[28px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/50 md:p-9">
+        <section className="overflow-hidden rounded-[28px] hero p-7 text-white md:p-9">
           <div className="grid gap-8 xl:grid-cols-[1.25fr_0.75fr] xl:items-end">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-red-100">
+              <p className="eyebrow eyebrow-light">
                 Closed-session analytics
               </p>
               <h2 className="mt-3 max-w-4xl text-3xl font-bold leading-tight md:text-4xl">
@@ -331,7 +332,7 @@ export default function AttendanceAnalyticsPage() {
             </div>
 
             <div className="rounded-2xl bg-white/10 p-5 ring-1 ring-white/15">
-              <label className="text-xs font-semibold uppercase tracking-[0.15em] text-red-100">
+              <label className="eyebrow eyebrow-light">
                 Required attendance
               </label>
               <div className="mt-3 flex items-center gap-3">
@@ -352,7 +353,7 @@ export default function AttendanceAnalyticsPage() {
           </div>
         </section>
 
-        <section className="mt-6 rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm md:p-6">
+        <section className="card mt-6 p-5 md:p-6">
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <Field label="Program">
               <select
@@ -446,13 +447,32 @@ export default function AttendanceAnalyticsPage() {
 
               <a
                 href={shortageExportUrl}
-                className="rounded-xl bg-[#80161B] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#5A0F13]"
+                className="rounded-xl btn-primary px-5 py-3 text-sm font-bold text-white"
               >
                 Export shortage CSV
               </a>
             </div>
           </div>
         </section>
+
+        {summary.long_absence_students > 0 ? (
+          <section className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">
+            <strong>
+              {summary.long_absence_students} student(s) were absent from every
+              class for 15 days or more.
+            </strong>{" "}
+            Under University of Karachi rules, 15 consecutive days of absence
+            without information cancels admission. Contact these students and
+            their Chairperson.{" "}
+            <button
+              type="button"
+              onClick={() => updateFilter("studentStatus", "long_absence")}
+              className="font-bold underline"
+            >
+              Show them
+            </button>
+          </section>
+        ) : null}
 
         {summary.unfinalized_sessions > 0 ? (
           <section className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-800">
@@ -485,7 +505,7 @@ export default function AttendanceAnalyticsPage() {
             tone="danger"
           />
           <MetricCard
-            label="On Track"
+            label="Eligible for Exam"
             value={summary.on_track_students || 0}
             note="Meeting required attendance"
             tone="success"
@@ -493,10 +513,10 @@ export default function AttendanceAnalyticsPage() {
         </section>
 
         <section className="mt-6 grid gap-6 xl:grid-cols-[1.45fr_0.55fr]">
-          <article className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm md:p-7">
+          <article className="card p-5 md:p-7">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+                <p className="eyebrow">
                   Attendance Trend
                 </p>
                 <h3 className="mt-2 text-xl font-bold">
@@ -541,8 +561,8 @@ export default function AttendanceAnalyticsPage() {
             )}
           </article>
 
-          <article className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm md:p-7">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+          <article className="card p-5 md:p-7">
+            <p className="eyebrow">
               Student Risk
             </p>
             <h3 className="mt-2 text-xl font-bold">Risk distribution</h3>
@@ -554,33 +574,36 @@ export default function AttendanceAnalyticsPage() {
                 className="bg-emerald-50 text-emerald-700 ring-emerald-200"
               />
               <RiskRow
-                label="On Track"
+                label="Eligible for exam"
                 value={risk.on_track || 0}
-                className="bg-red-50 text-cyan-700 ring-red-200"
+                className="bg-sky-50 text-sky-700 ring-sky-200"
               />
               <RiskRow
-                label="Warning"
+                label={`Needs condonation (${rules.condonation_floor ?? 60}% to under ${rules.required_percentage ?? 75}%)`}
                 value={risk.warning || 0}
                 className="bg-amber-50 text-amber-700 ring-amber-200"
               />
               <RiskRow
-                label="Critical"
+                label={`Detained (below ${rules.condonation_floor ?? 60}%)`}
                 value={risk.critical || 0}
                 className="bg-red-50 text-red-700 ring-red-200"
               />
             </div>
 
             <p className="mt-6 text-xs leading-5 text-slate-500">
-              Warning means within 10 percentage points below the requirement.
-              Critical means the shortage is larger than 10 points.
+              University of Karachi rules: at least{" "}
+              {rules.required_percentage ?? 75}% attendance in each course is
+              needed to sit the final exam. The Dean can condone a shortage
+              down to {rules.condonation_floor ?? 60}%; below that the student is
+              detained, which counts as failing the course.
             </p>
           </article>
         </section>
 
-        <section className="mt-6 rounded-[24px] border border-slate-200 bg-white shadow-sm">
+        <section className="card mt-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-5 md:px-7">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+              <p className="eyebrow">
                 Course Performance
               </p>
               <h3 className="mt-1 text-xl font-bold">
@@ -662,11 +685,11 @@ export default function AttendanceAnalyticsPage() {
           </div>
         </section>
 
-        <section className="mt-6 rounded-[24px] border border-slate-200 bg-white shadow-sm">
+        <section className="card mt-6">
           <div className="border-b border-slate-100 px-5 py-5 md:px-7">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+                <p className="eyebrow">
                   Student Shortage Watch
                 </p>
                 <h3 className="mt-1 text-xl font-bold">
@@ -690,9 +713,10 @@ export default function AttendanceAnalyticsPage() {
                   className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-[#9B2C31]"
                 >
                   <option value="shortage">All shortage students</option>
-                  <option value="critical">Critical only</option>
-                  <option value="warning">Warning only</option>
-                  <option value="on_track">On track</option>
+                  <option value="critical">Detained only</option>
+                  <option value="warning">Needs condonation only</option>
+                  <option value="long_absence">Absent 15+ days in a row</option>
+                  <option value="on_track">Eligible for exam</option>
                   <option value="excellent">Excellent</option>
                   <option value="all">All students</option>
                 </select>
@@ -771,6 +795,21 @@ export default function AttendanceAnalyticsPage() {
                       </td>
                       <td className="px-5 py-4">
                         <StatusBadge status={student.analytics_status} />
+                        {student.courses_detained > 0 ? (
+                          <p className="mt-1.5 text-xs font-semibold text-red-600">
+                            Detained in {student.courses_detained} of{" "}
+                            {student.courses_total} course(s)
+                          </p>
+                        ) : student.courses_condonable > 0 ? (
+                          <p className="mt-1.5 text-xs font-semibold text-amber-700">
+                            {student.courses_condonable} course(s) need condonation
+                          </p>
+                        ) : null}
+                        {student.long_absence_alert ? (
+                          <p className="mt-1.5 inline-flex rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white">
+                            Absent {student.longest_absence_streak_days} days in a row
+                          </p>
+                        ) : null}
                       </td>
                       <td className="px-5 py-4 text-right">
                         <Link
@@ -823,8 +862,8 @@ export default function AttendanceAnalyticsPage() {
         </section>
 
         <section className="mt-6 grid gap-5 lg:grid-cols-2">
-          <article className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+          <article className="card p-6">
+            <p className="eyebrow">
               Program Comparison
             </p>
             <h3 className="mt-2 text-xl font-bold">Attendance by program</h3>
@@ -855,8 +894,8 @@ export default function AttendanceAnalyticsPage() {
             </div>
           </article>
 
-          <article className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+          <article className="card p-6">
+            <p className="eyebrow">
               Recent Sessions
             </p>
             <h3 className="mt-2 text-xl font-bold">Latest finalized activity</h3>

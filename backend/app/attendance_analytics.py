@@ -42,6 +42,15 @@ ALLOWED_STUDENT_STATUSES = {
 }
 
 
+def attendance_rules(threshold: float) -> dict[str, object]:
+    return {
+        "required_percentage": threshold,
+        "condonation_floor": min(KU_CONDONATION_FLOOR, threshold),
+        "absence_cancellation_days": KU_ABSENCE_CANCELLATION_DAYS,
+        "source": "University of Karachi semester rules",
+    }
+
+
 def validate_date_range(date_from: date | None, date_to: date | None) -> None:
     if date_from and date_to and date_from > date_to:
         raise HTTPException(
@@ -54,16 +63,79 @@ def rate_value(present: int, total: int) -> float:
     return round((present / total) * 100, 1) if total else 0.0
 
 
-def analytics_status(attendance_rate: float, threshold: float) -> str:
-    warning_floor = max(threshold - 10, 0)
+# University of Karachi semester rules (Admissions Prospectus 2025,
+# "Important Semester Rules"):
+#   * minimum 75% attendance in each course to sit the terminal exam;
+#   * the Dean may condone attendance from 74% down to 60%;
+#   * shortage beyond that is detention, counted as failure in the course;
+#   * 15 consecutive days of absence without information cancels admission.
+KU_REQUIRED_ATTENDANCE = 75.0
+KU_CONDONATION_FLOOR = 60.0
+KU_ABSENCE_CANCELLATION_DAYS = 15
 
-    if attendance_rate >= 90:
-        return "excellent"
+KU_STATUS_LABELS = {
+    "excellent": "Eligible (excellent)",
+    "on_track": "Eligible for exam",
+    "warning": "Needs Dean's condonation",
+    "critical": "Detained (not eligible)",
+}
+
+
+def analytics_status(attendance_rate: float, threshold: float) -> str:
+    """Classify an attendance rate using the KU bands.
+
+    excellent  90% and above
+    on_track   meets the requirement: eligible for the terminal exam
+    warning    below the requirement but condonable by the Dean (>= 60%)
+    critical   below 60%: detained in the course
+    """
+
+    condonation_floor = min(KU_CONDONATION_FLOOR, threshold)
+
     if attendance_rate >= threshold:
-        return "on_track"
-    if attendance_rate >= warning_floor:
+        return "excellent" if attendance_rate >= 90 else "on_track"
+    if attendance_rate >= condonation_floor:
         return "warning"
     return "critical"
+
+
+def absence_streaks(
+    events: list[tuple[date, object, str]],
+) -> tuple[int, int, str | None]:
+    """Return (longest, current, current_start) absence streaks in days.
+
+    A streak is a run of consecutive absent records with no present record
+    in between. Its length is counted in calendar days from the first to the
+    last absent class (inclusive). The current streak is the run that is
+    still open at the student's most recent class.
+    """
+
+    longest = 0
+    current_start: date | None = None
+    current_end: date | None = None
+
+    for session_date, _started_at, record_status in sorted(
+        events, key=lambda event: (event[0], str(event[1]))
+    ):
+        if record_status == "absent":
+            if current_start is None:
+                current_start = session_date
+            current_end = session_date
+            longest = max(longest, (current_end - current_start).days + 1)
+        else:
+            current_start = None
+            current_end = None
+
+    current = (
+        (current_end - current_start).days + 1
+        if current_start is not None and current_end is not None
+        else 0
+    )
+    return (
+        longest,
+        current,
+        current_start.isoformat() if current_start is not None else None,
+    )
 
 
 def sessions_needed_to_recover(
@@ -349,6 +421,8 @@ def aggregate_students(
                 "total_sessions": 0,
                 "first_session_date": session.session_date,
                 "last_session_date": session.session_date,
+                "_events": [],
+                "_courses": {},
             },
         )
 
@@ -357,6 +431,16 @@ def aggregate_students(
             aggregate["present_sessions"] += 1
         else:
             aggregate["absent_sessions"] += 1
+
+        aggregate["_events"].append(
+            (session.session_date, session.started_at, record.status)
+        )
+        course_counts = aggregate["_courses"].setdefault(
+            item["course"].id, [0, 0]
+        )
+        course_counts[1] += 1
+        if record.status == "present":
+            course_counts[0] += 1
 
         if session.session_date < aggregate["first_session_date"]:
             aggregate["first_session_date"] = session.session_date
@@ -384,6 +468,25 @@ def aggregate_students(
             int(aggregate["total_sessions"]),
             threshold,
         )
+        # KU requires the minimum attendance in *each* course.
+        course_statuses = [
+            analytics_status(rate_value(present, total), threshold)
+            for present, total in aggregate.pop("_courses").values()
+        ]
+        aggregate["courses_total"] = len(course_statuses)
+        aggregate["courses_condonable"] = course_statuses.count("warning")
+        aggregate["courses_detained"] = course_statuses.count("critical")
+
+        longest, current, current_start = absence_streaks(
+            aggregate.pop("_events")
+        )
+        aggregate["longest_absence_streak_days"] = longest
+        aggregate["current_absence_streak_days"] = current
+        aggregate["current_absence_streak_start"] = current_start
+        aggregate["long_absence_alert"] = (
+            longest >= KU_ABSENCE_CANCELLATION_DAYS
+        )
+
         aggregate["first_session_date"] = aggregate[
             "first_session_date"
         ].isoformat()
@@ -732,6 +835,7 @@ def get_analytics_overview(
 
     return {
         "threshold": threshold,
+        "rules": attendance_rules(threshold),
         "summary": {
             "closed_sessions": len(contexts),
             "sessions_with_records": len(session_ids_with_records),
@@ -746,6 +850,12 @@ def get_analytics_overview(
             ),
             "shortage_students": shortage_students,
             "on_track_students": len(students) - shortage_students,
+            "long_absence_students": sum(
+                1 for item in students if item["long_absence_alert"]
+            ),
+            "students_detained_in_a_course": sum(
+                1 for item in students if item["courses_detained"] > 0
+            ),
         },
         "trend": trend,
         "program_breakdown": program_breakdown,
@@ -796,6 +906,7 @@ def get_student_analytics(
         "warning",
         "on_track",
         "excellent",
+        "long_absence",
     ] = Query(default="all", alias="status"),
     program_code: str | None = Query(default=None, max_length=10),
     semester_number: int | None = Query(default=None, ge=1, le=8),
@@ -842,6 +953,8 @@ def get_student_analytics(
             for item in items
             if float(item["attendance_rate"]) < threshold
         ]
+    elif analytics_status_filter == "long_absence":
+        items = [item for item in items if item["long_absence_alert"]]
     elif analytics_status_filter != "all":
         items = [
             item
@@ -879,6 +992,9 @@ def get_student_analytics(
             "warning_students": sum(
                 1 for item in items
                 if item["analytics_status"] == "warning"
+            ),
+            "long_absence_students": sum(
+                1 for item in items if item["long_absence_alert"]
             ),
         },
         "items": items[start : start + page_size],
@@ -957,6 +1073,13 @@ def get_student_analytics_detail(
             "sessions_needed_to_recover": 0,
             "first_session_date": None,
             "last_session_date": None,
+            "courses_total": 0,
+            "courses_condonable": 0,
+            "courses_detained": 0,
+            "longest_absence_streak_days": 0,
+            "current_absence_streak_days": 0,
+            "current_absence_streak_start": None,
+            "long_absence_alert": False,
         }
     )
 
@@ -1053,6 +1176,7 @@ def get_student_analytics_detail(
 
     return {
         "threshold": threshold,
+        "rules": attendance_rules(threshold),
         "student": {
             "id": student.id,
             "full_name": student.full_name,
@@ -1120,7 +1244,10 @@ def export_shortage_students(
             "Required Percentage",
             "Shortage Percentage Points",
             "Consecutive Presents Needed",
-            "Risk Level",
+            "KU Status",
+            "Courses Needing Condonation",
+            "Courses Detained",
+            "Longest Absence (days)",
         ]
     )
 
@@ -1139,7 +1266,10 @@ def export_shortage_students(
                 threshold,
                 item["shortage_points"],
                 item["sessions_needed_to_recover"],
-                item["analytics_status"],
+                KU_STATUS_LABELS[item["analytics_status"]],
+                item["courses_condonable"],
+                item["courses_detained"],
+                item["longest_absence_streak_days"],
             ]
         )
 

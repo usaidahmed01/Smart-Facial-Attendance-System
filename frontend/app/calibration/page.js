@@ -287,7 +287,7 @@ export default function RecognitionCalibrationPage() {
   async function clearProbes() {
     if (
       !window.confirm(
-        "Delete all stored calibration embeddings? Enrolled student faces and live recognition settings will remain unchanged.",
+        "Delete all tuning captures? Enrolled student faces and the current recognition settings will not change.",
       )
     ) {
       return;
@@ -351,18 +351,18 @@ export default function RecognitionCalibrationPage() {
   ]);
 
   return (
-    <main className="min-h-screen bg-[#f3f6fa] text-slate-900">
+    <main className="min-h-screen text-slate-900">
       <Toast toast={toast} onClose={() => setToast(null)} />
       <canvas ref={canvasRef} className="hidden" />
 
-      <header className="border-b border-slate-200 bg-white/95 backdrop-blur">
+      <header className="page-header">
         <div className="mx-auto flex min-h-20 max-w-[1600px] flex-wrap items-center justify-between gap-4 px-5 py-4 md:px-8">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
-              Recognition Quality Lab
+            <p className="eyebrow">
+              Recognition Tuning
             </p>
             <h1 className="mt-1 text-xl font-black">
-              Calibration & Accuracy Testing
+              Accuracy Testing
             </h1>
           </div>
 
@@ -371,11 +371,11 @@ export default function RecognitionCalibrationPage() {
               href="/recognition"
               className="hidden rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-700 sm:inline-flex"
             >
-              Recognition Lab
+              Face Recognition Test
             </Link>
             <Link
               href="/"
-              className="hidden rounded-xl bg-[#80161B] px-4 py-2.5 text-sm font-bold text-white sm:inline-flex"
+              className="hidden rounded-xl btn-primary px-4 py-2.5 text-sm font-bold text-white sm:inline-flex"
             >
               Dashboard
             </Link>
@@ -385,7 +385,7 @@ export default function RecognitionCalibrationPage() {
       </header>
 
       <div className="mx-auto max-w-[1600px] p-5 md:p-8">
-        <section className="relative overflow-hidden rounded-[30px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/60 md:p-9">
+        <section className="relative overflow-hidden rounded-[30px] hero p-7 text-white md:p-9">
           <div className="absolute -right-24 -top-28 h-80 w-80 rounded-full bg-white/10 blur-3xl" />
           <div className="relative grid gap-8 xl:grid-cols-[1.2fr_0.8fr] xl:items-end">
             <div>
@@ -403,7 +403,7 @@ export default function RecognitionCalibrationPage() {
             <div className="rounded-2xl bg-white/10 p-5 ring-1 ring-white/15">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-[0.14em] text-red-100">
+                  <p className="eyebrow eyebrow-light">
                     Data Confidence
                   </p>
                   <p className="mt-2 text-2xl font-black capitalize">
@@ -457,10 +457,10 @@ export default function RecognitionCalibrationPage() {
         </section>
 
         <section className="mt-6 grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-          <article className="overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-sm">
+          <article className="card overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
+                <p className="eyebrow">
                   Calibration Capture
                 </p>
                 <h3 className="mt-1 text-2xl font-black">Collect a labeled probe</h3>
@@ -538,7 +538,7 @@ export default function RecognitionCalibrationPage() {
                   <button
                     type="button"
                     onClick={startCamera}
-                    className="rounded-xl bg-[#80161B] px-5 py-3 text-sm font-black text-white"
+                    className="rounded-xl btn-primary px-5 py-3 text-sm font-black text-white"
                   >
                     Start Camera
                   </button>
@@ -563,7 +563,7 @@ export default function RecognitionCalibrationPage() {
                 )}
               </div>
 
-              <div className="mt-5 rounded-2xl border border-red-100 bg-red-50/70 p-4 text-sm leading-6 text-cyan-900">
+              <div className="mt-5 rounded-2xl border border-red-100 bg-red-50/70 p-4 text-sm leading-6 text-brand-700">
                 {sampleType === "known" ? (
                   <>
                     Confirm the person in front of the camera is exactly the selected enrolled student. Capture varied neutral, slight-left, slight-right and normal-lighting probes on a later session than enrollment when possible.
@@ -577,8 +577,8 @@ export default function RecognitionCalibrationPage() {
             </div>
           </article>
 
-          <article className="rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm md:p-7">
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
+          <article className="card p-6 md:p-7">
+            <p className="eyebrow">
               Recommended Decision Values
             </p>
             <h3 className="mt-2 text-2xl font-black">Calibration result</h3>
@@ -650,7 +650,7 @@ export default function RecognitionCalibrationPage() {
               type="button"
               onClick={applyRecommendation}
               disabled={applying || loading}
-              className="mt-5 w-full rounded-xl bg-[#80161B] px-5 py-3 text-sm font-black text-white disabled:opacity-60"
+              className="mt-5 w-full rounded-xl btn-primary px-5 py-3 text-sm font-black text-white disabled:opacity-60"
             >
               {applying ? "Applying Settings…" : "Apply Recommended Settings"}
             </button>
@@ -662,10 +662,10 @@ export default function RecognitionCalibrationPage() {
         </section>
 
         <section className="mt-6 grid gap-6 xl:grid-cols-[1.35fr_0.65fr]">
-          <article className="rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm md:p-7">
+          <article className="card p-6 md:p-7">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
+                <p className="eyebrow">
                   Score Separation
                 </p>
                 <h3 className="mt-2 text-2xl font-black">Genuine vs impostor similarities</h3>
@@ -691,8 +691,8 @@ export default function RecognitionCalibrationPage() {
             </div>
           </article>
 
-          <article className="rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm md:p-7">
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
+          <article className="card p-6 md:p-7">
+            <p className="eyebrow">
               Calibration Discipline
             </p>
             <h3 className="mt-2 text-2xl font-black">How to collect useful probes</h3>
@@ -702,7 +702,7 @@ export default function RecognitionCalibrationPage() {
               <Guidance number="02" text="Capture each enrolled student 5–10 times across realistic classroom conditions." />
               <Guidance number="03" text="Capture 15–20 unknown probes from people who have no face profile." />
               <Guidance number="04" text="Include glasses, small pose changes and normal lighting variation." />
-              <Guidance number="05" text="Recalibrate after changing camera, model pack or enrollment process." />
+              <Guidance number="05" text="Tune again after changing the camera, the classroom lighting or the enrollment process." />
             </div>
 
             <div className="mt-6 flex flex-col gap-2">
@@ -724,16 +724,16 @@ export default function RecognitionCalibrationPage() {
           </article>
         </section>
 
-        <section className="mt-6 overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-sm">
+        <section className="card mt-6 overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-5">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
+              <p className="eyebrow">
                 Recent Probes
               </p>
               <h3 className="mt-1 text-2xl font-black">Calibration capture log</h3>
             </div>
             <span className="text-sm font-bold text-slate-500">
-              Embeddings only — images not retained
+              Face measurements only — photos are not kept
             </span>
           </div>
 

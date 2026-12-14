@@ -1,0 +1,14 @@
+**/node_modules
+**/.next
+**/__pycache__
+**/*.pyc
+**/.env
+**/.env.*
+backend/venv
+backend/storage
+backend/models
+dataset
+documentation
+database
+*.pdf
+.git

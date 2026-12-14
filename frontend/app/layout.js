@@ -1,21 +1,35 @@
-import { Geist } from "next/font/google";
+import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
 
-const geist = Geist({
+const bodyFont = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-geist",
+  variable: "--font-body",
+  display: "swap",
+});
+
+const displayFont = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-heading",
+  display: "swap",
 });
 
 export const metadata = {
-  title: "SmartFace | AI Attendance System",
-  description: "AI-based live facial attendance system",
+  title: "SmartFace | Smart Attendance",
+  description:
+    "Face-verified classroom attendance for the Department of Computer Science.",
+};
+
+export const viewport = {
+  themeColor: "#80161B",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body className={geist.variable}><Providers>{children}</Providers></body>
+      <body className={`${bodyFont.variable} ${displayFont.variable}`}>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

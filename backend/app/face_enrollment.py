@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import shutil
 import threading
 from pathlib import Path
@@ -53,8 +54,8 @@ def get_face_analyzer() -> FaceAnalysis:
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail=(
-                    "The buffalo_m InsightFace model pack is missing. Extract it to "
-                    f"{MODEL_DIRECTORY} and restart the backend."
+                    "Face recognition is not installed on this computer yet. "
+                    "Ask your administrator to run the AI model setup and restart SmartFace."
                 ),
             )
 
@@ -72,23 +73,43 @@ def get_face_analyzer() -> FaceAnalysis:
         except Exception as exc:  # pragma: no cover - hardware/runtime-specific
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail=f"The face AI engine could not start: {exc}",
+                detail=(
+                    "Face recognition could not start. Restart SmartFace and "
+                    "try again; if it continues, open System Health."
+                ),
             ) from exc
 
         _face_analyzer = analyzer
         return _face_analyzer
 
 
-def get_student_context(database: Session, student_id: int):
-    """Return a student together with their academic context."""
+def get_student_context(
+    database: Session,
+    student_id: int,
+    *,
+    lock: bool = False,
+):
+    """Return a student together with their academic context.
 
-    result = database.execute(
+    With ``lock=True`` the student row is locked (``FOR UPDATE``) until the
+    transaction ends, so face captures and resets for the same student are
+    applied strictly one after another.
+    """
+
+    statement = (
         select(Student, Section, Program, Semester)
         .join(Section, Section.id == Student.section_id)
         .join(Program, Program.id == Section.program_id)
         .join(Semester, Semester.id == Section.semester_id)
         .where(Student.id == student_id)
-    ).one_or_none()
+    )
+
+    if lock:
+        statement = statement.with_for_update(of=Student).execution_options(
+            populate_existing=True
+        )
+
+    result = database.execute(statement).one_or_none()
 
     if result is None:
         raise HTTPException(
@@ -119,6 +140,29 @@ def get_or_create_profile(database: Session, student_id: int) -> FaceProfile:
     return profile
 
 
+def write_image_durably(path: Path, image: np.ndarray) -> None:
+    """Encode and write a JPEG, flushing it to disk before returning."""
+
+    encoded_ok, encoded = cv2.imencode(
+        ".jpg",
+        image,
+        [cv2.IMWRITE_JPEG_QUALITY, 95],
+    )
+
+    if not encoded_ok:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="The accepted face sample could not be saved.",
+        )
+
+    temporary_path = path.with_suffix(".part")
+    with open(temporary_path, "wb") as output:
+        output.write(encoded.tobytes())
+        output.flush()
+        os.fsync(output.fileno())
+    os.replace(temporary_path, path)
+
+
 def normalize_embedding(raw_embedding: np.ndarray) -> np.ndarray:
     """L2-normalize a face embedding."""
 
@@ -128,7 +172,7 @@ def normalize_embedding(raw_embedding: np.ndarray) -> np.ndarray:
     if magnitude <= 0:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="The face embedding could not be generated.",
+            detail="The face could not be read clearly. Look straight at the camera and try again.",
         )
 
     return embedding / magnitude
@@ -285,7 +329,6 @@ def build_enrollment_response(database: Session, student_id: int):
             "model_pack": "buffalo_m",
             "provider": "CPUExecutionProvider",
             "model_available": MODEL_DIRECTORY.exists(),
-            "model_directory": str(MODEL_DIRECTORY),
         },
     }
 
@@ -421,6 +464,15 @@ async def capture_face_sample(
         embedding,
     )
 
+    # Lock the student before reading the sample count: two captures sent at
+    # the same moment are applied one after another, so sample numbers and
+    # the centroid always stay consistent.
+    student, _section, _program, _semester = get_student_context(
+        database,
+        student.id,
+        lock=True,
+    )
+
     profile = get_or_create_profile(database, student.id)
     current_samples = list(
         database.scalars(
@@ -452,15 +504,7 @@ async def capture_face_sample(
     )
     absolute_path = BACKEND_ROOT / relative_path
 
-    if not cv2.imwrite(
-        str(absolute_path),
-        face_crop,
-        [cv2.IMWRITE_JPEG_QUALITY, 95],
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="The accepted face sample could not be saved.",
-        )
+    write_image_durably(absolute_path, face_crop)
 
     sample = FaceSample(
         profile_id=profile.id,
@@ -497,11 +541,14 @@ async def capture_face_sample(
 
     try:
         database.commit()
-        database.refresh(sample)
-    except Exception:
+    except BaseException:
+        # Atomicity across database + disk: if the database rejects the
+        # sample, the image file written above is removed as well.
         database.rollback()
         absolute_path.unlink(missing_ok=True)
         raise
+
+    database.refresh(sample)
 
     return {
         "message": (
@@ -555,11 +602,14 @@ def reset_face_enrollment(
     student, _section, _program, _semester = get_student_context(
         database,
         student_id,
+        lock=True,
     )
 
     profile = database.scalar(
         select(FaceProfile).where(FaceProfile.student_id == student.id)
     )
+
+    image_paths: list[Path] = []
 
     if profile is not None:
         samples = list(
@@ -569,14 +619,21 @@ def reset_face_enrollment(
         )
 
         for sample in samples:
-            absolute_path = BACKEND_ROOT / sample.image_path
-            absolute_path.unlink(missing_ok=True)
+            image_paths.append(BACKEND_ROOT / sample.image_path)
             database.delete(sample)
 
         database.delete(profile)
 
     student.face_status = "pending"
+
+    # Commit FIRST, delete files SECOND. If the commit fails, the samples
+    # and their images are both still intact. Deleting files before the
+    # commit (the previous behaviour) could leave database rows pointing to
+    # images that no longer exist.
     database.commit()
+
+    for image_path in image_paths:
+        image_path.unlink(missing_ok=True)
 
     student_directory = FACE_STORAGE_ROOT / student.seat_number
 

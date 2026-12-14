@@ -18,6 +18,8 @@ from app.attendance_service import (
     count_eligible_students,
     finalize_absent_records,
     get_eligible_student_rows,
+    insert_attendance_record,
+    lock_session,
 )
 from app.database import get_db
 from app.models import (
@@ -459,9 +461,7 @@ def finalize_session_absentees(
     _teacher: AppUser = Depends(require_teacher),
     database: Session = Depends(get_db),
 ):
-    session, _course, _section, _program, _semester = get_report_context(
-        database, session_id
-    )
+    session = lock_session(database, session_id)
 
     if session.status != "closed":
         raise HTTPException(
@@ -469,7 +469,8 @@ def finalize_session_absentees(
             detail="Close the attendance session before finalizing absentees.",
         )
 
-    created = finalize_absent_records(database, session, commit=True)
+    created = finalize_absent_records(database, session)
+    database.commit()
     return {
         "message": (
             f"{created} absent record(s) finalized."
@@ -488,9 +489,9 @@ def correct_attendance_status(
     current_teacher: AppUser = Depends(require_teacher),
     database: Session = Depends(get_db),
 ):
-    session, _course, _section, _program, _semester = get_report_context(
-        database, session_id
-    )
+    # Exclusive session lock: two teachers correcting the same session are
+    # serialized, so each correction log records the true previous status.
+    session = lock_session(database, session_id)
 
     if session.status != "closed":
         raise HTTPException(
@@ -540,17 +541,19 @@ def correct_attendance_status(
     timestamp = utc_now()
 
     if record is None:
-        record = AttendanceRecord(
+        record = insert_attendance_record(
+            database,
             session_id=session.id,
             student_id=student.id,
-            status=payload.status,
+            status_value=payload.status,
             method="manual_correction",
-            recognition_similarity=None,
-            passive_real_score=None,
             marked_at=timestamp,
         )
-        database.add(record)
-        database.flush()
+        if record is None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This record changed while you were editing it. Refresh and try again.",
+            )
     else:
         record.status = payload.status
         record.method = "manual_correction"
@@ -573,6 +576,8 @@ def correct_attendance_status(
         corrected_at=timestamp,
     )
     database.add(correction)
+    # The status change and its audit log entry commit together, so a
+    # correction can never exist without its history (and vice versa).
     database.commit()
 
     return {

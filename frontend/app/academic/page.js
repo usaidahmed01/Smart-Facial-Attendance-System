@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import Toast from "../components/Toast";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+  process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
 async function readResponse(response) {
   const data = await response.json().catch(() => null);
@@ -224,16 +224,16 @@ export default function AcademicSetupPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f4f7fb] text-slate-900">
+    <main className="min-h-screen text-slate-900">
       <Toast toast={toast} onClose={closeToast} />
 
-      <header className="border-b border-slate-200 bg-white">
+      <header className="page-header">
         <div className="mx-auto flex min-h-20 max-w-[1500px] items-center justify-between gap-4 px-5 md:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+            <p className="eyebrow">
               SmartFace Administration
             </p>
-            <h1 className="mt-1 text-xl font-bold">Academic Setup</h1>
+            <h1 className="mt-1 text-xl font-bold">Courses &amp; Sections</h1>
           </div>
 
           <Link
@@ -246,7 +246,7 @@ export default function AcademicSetupPage() {
       </header>
 
       <div className="mx-auto max-w-[1500px] p-5 md:p-8">
-        <section className="overflow-hidden rounded-[28px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/60 md:p-10">
+        <section className="overflow-hidden rounded-[28px] hero p-7 text-white md:p-10">
           <div className="max-w-3xl">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-red-100">
               University Academic Structure
@@ -273,8 +273,8 @@ export default function AcademicSetupPage() {
         </section>
 
         <section className="mt-7 grid gap-7 xl:grid-cols-[1.15fr_0.85fr]">
-          <article className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+          <article className="card p-6 md:p-8">
+            <p className="eyebrow">
               Academic Calendar
             </p>
             <h3 className="mt-2 text-2xl font-bold">Active academic term</h3>
@@ -312,15 +312,15 @@ export default function AcademicSetupPage() {
               <button
                 type="submit"
                 disabled={isSavingTerm}
-                className="mt-auto h-12 rounded-xl bg-[#80161B] px-5 text-sm font-bold text-white transition hover:bg-[#5A0F13] disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-auto h-12 rounded-xl btn-primary px-5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSavingTerm ? "Saving..." : "Activate Term"}
               </button>
             </form>
           </article>
 
-          <article className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+          <article className="card p-6 md:p-8">
+            <p className="eyebrow">
               Current Setting
             </p>
             {activeTerm ? (
@@ -342,8 +342,8 @@ export default function AcademicSetupPage() {
           </article>
         </section>
 
-        <section className="mt-7 rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+        <section className="card mt-7 p-6 md:p-8">
+          <p className="eyebrow">
             Academic Filter
           </p>
           <h3 className="mt-2 text-2xl font-bold">
@@ -387,10 +387,10 @@ export default function AcademicSetupPage() {
         </section>
 
         <div className="mt-7 grid gap-7 xl:grid-cols-[1.5fr_1fr]">
-          <section className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
+          <section className="card p-6 md:p-8">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+                <p className="eyebrow">
                   Official Course Catalog
                 </p>
                 <h3 className="mt-2 text-2xl font-bold">
@@ -415,7 +415,7 @@ export default function AcademicSetupPage() {
                       className="rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:border-red-200 hover:bg-red-50/40"
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <span className="rounded-lg bg-[#80161B] px-3 py-1.5 text-xs font-bold text-white">
+                        <span className="rounded-lg btn-primary px-3 py-1.5 text-xs font-bold text-white">
                           {course.code}
                         </span>
                         {course.is_provisional ? (
@@ -434,8 +434,8 @@ export default function AcademicSetupPage() {
             </div>
           </section>
 
-          <section className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">
+          <section className="card p-6 md:p-8">
+            <p className="eyebrow">
               Section Management
             </p>
             <h3 className="mt-2 text-2xl font-bold">Create a section</h3>
@@ -460,7 +460,7 @@ export default function AcademicSetupPage() {
               <button
                 type="submit"
                 disabled={isCreatingSection}
-                className="mt-4 h-12 w-full rounded-xl bg-[#80161B] px-5 text-sm font-bold text-white transition hover:bg-[#5A0F13] disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-4 h-12 w-full rounded-xl btn-primary px-5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isCreatingSection ? "Creating Section..." : "Create Section"}
               </button>

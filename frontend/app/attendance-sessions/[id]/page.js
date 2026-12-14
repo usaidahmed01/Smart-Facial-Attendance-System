@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Toast from "@/app/components/Toast";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
 async function readResponse(response) {
   const data = await response.json().catch(() => null);
@@ -202,23 +202,23 @@ export default function AttendanceSessionPage() {
   }
 
   if (loading) {
-    return <main className="flex min-h-screen items-center justify-center bg-[#f4f7fb] text-sm font-semibold text-slate-500">Loading attendance session...</main>;
+    return <main className="flex min-h-screen items-center justify-center text-sm font-semibold text-slate-500">Loading attendance session...</main>;
   }
 
   if (!pageData.session) {
-    return <main className="flex min-h-screen items-center justify-center bg-[#f4f7fb]"><Link href="/attendance-sessions" className="font-bold text-[#9B2C31]">Back to Attendance Sessions</Link></main>;
+    return <main className="flex min-h-screen items-center justify-center"><Link href="/attendance-sessions" className="font-bold text-[#9B2C31]">Back to Attendance Sessions</Link></main>;
   }
 
   const session = pageData.session;
   const challenge = verification?.current_challenge;
 
   return (
-    <main className="min-h-screen bg-[#f4f7fb] text-slate-900">
+    <main className="min-h-screen text-slate-900">
       <Toast toast={toast} onClose={() => setToast(null)} />
-      <header className="border-b border-slate-200 bg-white">
+      <header className="page-header">
         <div className="mx-auto flex min-h-20 max-w-[1600px] items-center justify-between gap-4 px-5 md:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">SmartFace Live Attendance</p>
+            <p className="eyebrow">SmartFace Live Attendance</p>
             <h1 className="mt-1 text-xl font-bold">{session.title}</h1>
           </div>
           <div className="flex gap-3">
@@ -233,7 +233,7 @@ export default function AttendanceSessionPage() {
       </header>
 
       <div className="mx-auto max-w-[1600px] p-5 md:p-8">
-        <section className="rounded-[28px] bg-[#80161B] p-7 text-white shadow-xl shadow-slate-300/60 md:p-9">
+        <section className="rounded-[28px] hero p-7 text-white md:p-9">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <span className="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold ring-1 ring-white/20">{session.course.code}</span>
@@ -253,7 +253,7 @@ export default function AttendanceSessionPage() {
         </section>
 
         <div className="mt-7 grid gap-7 xl:grid-cols-[1.25fr_0.75fr]">
-          <section className="overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm">
+          <section className="card overflow-hidden">
             <div className="relative aspect-video bg-slate-950">
               <video ref={videoRef} muted playsInline className="h-full w-full object-cover [transform:scaleX(-1)]" />
               {!cameraActive ? (
@@ -261,13 +261,13 @@ export default function AttendanceSessionPage() {
                   <div><p className="font-bold">Camera is off</p><p className="mt-2 text-sm text-slate-400">Start the camera to begin attendance verification.</p></div>
                 </div>
               ) : null}
-              {scanning ? <div className="absolute left-4 top-4 rounded-full bg-cyan-400 px-3 py-1.5 text-xs font-black text-[#80161B]">SCANNING</div> : null}
+              {scanning ? <div className="absolute left-4 top-4 rounded-full bg-gold-400 px-3 py-1.5 text-xs font-black text-[#80161B]">SCANNING</div> : null}
             </div>
             <canvas ref={canvasRef} className="hidden" />
 
             <div className="flex flex-wrap gap-3 p-5">
               {!cameraActive ? (
-                <button type="button" onClick={startCamera} className="rounded-xl bg-[#80161B] px-5 py-3 text-sm font-bold text-white">Start Camera</button>
+                <button type="button" onClick={startCamera} className="rounded-xl btn-primary px-5 py-3 text-sm font-bold text-white">Start Camera</button>
               ) : (
                 <button type="button" onClick={stopCamera} className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700">Stop Camera</button>
               )}
@@ -280,8 +280,8 @@ export default function AttendanceSessionPage() {
             </div>
           </section>
 
-          <section className="rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-7">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">Verification Status</p>
+          <section className="card p-6 md:p-7">
+            <p className="eyebrow">Verification Status</p>
             <h3 className="mt-2 text-2xl font-bold">{getStatusTitle(verification)}</h3>
             <p className="mt-3 text-sm leading-6 text-slate-500">{verification?.message || "Start verification when the student is ready in front of the camera."}</p>
 
@@ -323,10 +323,10 @@ export default function AttendanceSessionPage() {
           </section>
         </div>
 
-        <section className="mt-7 rounded-[24px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
+        <section className="card mt-7 p-6 md:p-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9B2C31]">Attendance Register</p>
+              <p className="eyebrow">Attendance Register</p>
               <h3 className="mt-2 text-2xl font-bold">Present students</h3>
             </div>
             <span className="rounded-full bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-600">{pageData.records.length} marked</span>

@@ -7,7 +7,7 @@ import UserMenu from "../components/UserMenu";
 import { useAuth } from "../components/AuthProvider";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export default function AccountPage() {
   const { user, logout } = useAuth();
@@ -74,13 +74,13 @@ export default function AccountPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f4f7fb] text-slate-900">
+    <main className="min-h-screen text-slate-900">
       <Toast toast={toast} onClose={() => setToast(null)} />
 
-      <header className="border-b border-slate-200 bg-white">
+      <header className="page-header">
         <div className="mx-auto flex min-h-20 max-w-6xl items-center justify-between gap-4 px-5 md:px-8">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
+            <p className="eyebrow">
               SmartFace Account
             </p>
             <h1 className="mt-1 text-xl font-black">My Account</h1>
@@ -143,8 +143,8 @@ export default function AccountPage() {
           </div>
         </section>
 
-        <section className="rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-          <p className="text-xs font-black uppercase tracking-[0.18em] text-[#9B2C31]">
+        <section className="card p-6 md:p-8">
+          <p className="eyebrow">
             Security
           </p>
           <h2 className="mt-2 text-2xl font-black">Change password</h2>
@@ -188,7 +188,7 @@ export default function AccountPage() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-[#80161B] px-5 py-3 text-sm font-black text-white disabled:opacity-60"
+              className="rounded-xl btn-primary px-5 py-3 text-sm font-black text-white disabled:opacity-60"
             >
               {saving ? "Updating Password…" : "Update Password"}
             </button>
